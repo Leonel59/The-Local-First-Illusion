@@ -19,8 +19,8 @@
   <p>
     <a href="./index.html"><strong>Technical Manual (EN/ES · Light/Dark)</strong></a> &nbsp;|&nbsp;
     <a href="./docs/SELECTION_PROTOCOL.md"><strong>Selection Protocol</strong></a> &nbsp;|&nbsp;
+    <a href="./docs/DISCLOSURE_POLICY.md"><strong>Disclosure Policy</strong></a> &nbsp;|&nbsp;
     <a href="#2-threat-model--research-scope">Threat Model</a> &nbsp;|&nbsp;
-    <a href="#4-forensic-architecture--cryptographic-chain-of-custody">Forensic Architecture</a> &nbsp;|&nbsp;
     <a href="#6-taxonomy-explicit-rules--4-axis-evidence-model">Taxonomy</a> &nbsp;|&nbsp;
     <a href="#9-verification-security-audit--test-matrix">Verification</a>
   </p>
@@ -187,6 +187,8 @@ The-Local-First-Illusion/
 │   ├── Dockerfile                      # Hardened non-root sandbox image (UID 10001)
 │   └── docker-compose.yml              # read_only, cap_drop ALL, no-new-privileges, internal net
 ├── docs/
+│   ├── DISCLOSURE_POLICY.md            # 90-day coordinated disclosure policy & template
+│   ├── LITERATURE_SEED.md              # Crossref-verified starter bibliography (10 entries)
 │   └── SELECTION_PROTOCOL.md           # IC-1..IC-5 / EC-1..EC-5 selection & archiving protocol
 ├── src/
 │   └── lfi_core/                       # Python 3.10+ stdlib-only core (v0.3.0)
