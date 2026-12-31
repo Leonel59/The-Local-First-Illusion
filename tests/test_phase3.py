@@ -113,6 +113,22 @@ class TestCorpusValidation(unittest.TestCase):
         for marker in ("IC-1", "IC-2", "IC-3", "IC-4", "IC-5", "EC-1"):
             self.assertIn(marker, proto_text)
 
+    def test_pilot_corpus_and_literature_seed_verify(self) -> None:
+        pilot_path = ROOT / "data" / "corpus" / "pilot_corpus_5.json"
+        self.assertTrue(pilot_path.is_file())
+        pilot = json.loads(pilot_path.read_text(encoding="utf-8"))
+        verify_corpus_manifest(pilot)
+        self.assertEqual(pilot["summary"]["total_tools"], 5)
+        self.assertFalse(pilot["summary"]["sample_size_ready"])
+        self.assertEqual(set(pilot["summary"]["by_category"].keys()), {"cli", "editor_extension", "mcp", "self_hosted"})
+        self.assertTrue(all(v >= 1 for v in pilot["summary"]["by_category"].values()))
+
+        lit_path = ROOT / "docs" / "LITERATURE_SEED.md"
+        self.assertTrue(lit_path.is_file())
+        lit_text = lit_path.read_text(encoding="utf-8")
+        self.assertIn("api.crossref.org", lit_text)
+        self.assertIn("10.46793/saum26.258v", lit_text)
+
 
 if __name__ == "__main__":
     unittest.main()
