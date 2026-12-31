@@ -13,7 +13,8 @@ desktop.ini
 .vscode/
 .idea/
 
-# Secrets & local runtime captures (never commit real credentials or raw local dumps)
+# Local-only explorations & runtime captures
+prototypes/
 .env
 *.pem
 *.key

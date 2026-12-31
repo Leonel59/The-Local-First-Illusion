@@ -137,12 +137,6 @@ The-Local-First-Illusion/
 │   │   └── lfi-favicon.svg
 │   └── preview/
 │       └── tm-lfi-001-preview.png      # README interface preview
-├── prototypes/                         # Earlier design explorations & logo sheet
-│   ├── logos.html
-│   ├── nasa-01-mission-control.html
-│   ├── nasa-02-flight-manual-blueprint.html
-│   ├── local-first-instrument.html
-│   └── index.html
 ├── .gitignore
 └── README.md
 ```
