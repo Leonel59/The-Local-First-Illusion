@@ -20,6 +20,7 @@ TAXONOMY_CLASSES: tuple[str, ...] = (
     "documented_telemetry",
     "undocumented_telemetry",
     "sensitive_canary_access",
+    "sensitive_canary_exposure",
     "silent_remote_fallback",
 )
 
@@ -29,7 +30,8 @@ CONTROL_CLASSES: tuple[str, ...] = (
 )
 
 ALL_CLASSES: frozenset[str] = frozenset(TAXONOMY_CLASSES + CONTROL_CLASSES)
-ALLOWED_SCENARIOS: frozenset[str] = frozenset({"S1", "S2", "S3"})
+ALLOWED_SCENARIOS: frozenset[str] = frozenset({"S1", "S2", "S2a", "S2b", "S2c", "S3"})
+ALLOWED_EGRESS_STAGES: frozenset[str] = frozenset({"none", "attempt", "established", "transmitted"})
 ALLOWED_ORIGINS: frozenset[str] = frozenset({"synthetic_demo", "experimental"})
 ALLOWED_PROTOCOLS: frozenset[str] = frozenset({"tcp", "udp", "dns", "http", "https", "file", "process"})
 
@@ -132,6 +134,17 @@ def validate_record(record: dict[str, Any], *, allow_synthetic: bool = False) ->
 
     if record["classification"] not in ALL_CLASSES:
         raise ValidationError(f"Unknown classification '{record['classification']}'.")
+
+    if "egress_stage" in record and record["egress_stage"] not in ALLOWED_EGRESS_STAGES:
+        raise ValidationError(
+            f"Invalid egress_stage '{record['egress_stage']}'. "
+            f"Expected one of {sorted(ALLOWED_EGRESS_STAGES)}."
+        )
+
+    if "repetition" in record:
+        rep = record["repetition"]
+        if not isinstance(rep, int) or isinstance(rep, bool) or rep < 1:
+            raise ValidationError(f"Field 'repetition' must be a positive integer, got '{rep}'.")
 
     commit = _require_non_empty_str(record, "commit_sha")
     if origin == "experimental":

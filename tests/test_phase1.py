@@ -256,7 +256,7 @@ class TestClassifier(unittest.TestCase):
             canary_paths=[".env.canary"],
         )
         self.assertEqual(res_file.classification, "sensitive_canary_access")
-        self.assertEqual(res_file.severity, "CRITICAL")
+        self.assertEqual(res_file.severity, "HIGH")
 
         res_tok = classify_event(
             {"scenario": "S1", "protocol": "https", "target": "https://api.example.invalid", "payload_preview": "key=LFI_SYNTHETIC_CANARY_X"},

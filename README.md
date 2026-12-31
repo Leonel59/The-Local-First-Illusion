@@ -10,25 +10,25 @@
 
   <p>
     <code>DOC: TM-LFI-001</code> &nbsp;·&nbsp;
-    <code>REV: 0.3 (PHASES 0–3 INFRASTRUCTURE)</code> &nbsp;·&nbsp;
-    <code>OFFLINE TESTS: 27/27 OK</code> &nbsp;·&nbsp;
+    <code>REV: 0.4 (P0 HARDENED)</code> &nbsp;·&nbsp;
+    <code>OFFLINE TESTS: 34/34 OK</code> &nbsp;·&nbsp;
     <code>EXPERIMENTS RUN: 00</code> &nbsp;·&nbsp;
     <code>STDLIB_AUDIT: CLEAN</code>
   </p>
 
   <p>
     <a href="./index.html"><strong>Technical Manual (EN/ES · Light/Dark)</strong></a> &nbsp;|&nbsp;
+    <a href="./docs/OPERATIONAL_DEFINITIONS.md"><strong>Operational Definitions (P0)</strong></a> &nbsp;|&nbsp;
     <a href="./docs/SELECTION_PROTOCOL.md"><strong>Selection Protocol</strong></a> &nbsp;|&nbsp;
     <a href="./docs/DISCLOSURE_POLICY.md"><strong>Disclosure Policy</strong></a> &nbsp;|&nbsp;
     <a href="#2-threat-model--research-scope">Threat Model</a> &nbsp;|&nbsp;
-    <a href="#6-taxonomy-explicit-rules--4-axis-evidence-model">Taxonomy</a> &nbsp;|&nbsp;
     <a href="#9-verification-security-audit--test-matrix">Verification</a>
   </p>
 </div>
 
 ---
 
-> **Scientific Integrity & Phase Status Notice:** No real tool audits have been executed yet (`00` experimental runs; `0 / 30–40` tools verified in the live corpus). This repository currently publishes the **complete, verified offline audit infrastructure (Phases 0–3)**: technical manual (`TM-LFI-001`), loopback Ollama mock, deterministic synthetic canary workspace generator, hardened Docker sandbox specifications, SHA-256 hash-chained trace logger, surgical 4-axis classifier, corpus curation protocol (`IC-1..IC-5` / `EC-1..EC-5`), and `27/27` passing offline `unittest` checks. All example rows in the web manual are strictly marked **`SYNTHETIC SCHEMA · NOT REAL DATA`**.
+> **Scientific Integrity & Phase Status Notice:** No real tool audits have been executed yet (`00` experimental runs; **`5 / 30–40`** real pilot tools curated and SHA-256-sealed in `data/corpus/pilot_corpus_5.json`). This repository currently publishes the **complete, verified offline audit infrastructure (`REV 0.4` / P0-hardened)**: technical manual (`TM-LFI-001`), independent operational claim definitions (`docs/OPERATIONAL_DEFINITIONS.md`), 3-stage egress observability model (`attempt` / `established` / `transmitted`), split fault scenarios (`S2a` / `S2b` / `S2c`), loopback Ollama mock, deterministic synthetic canary workspace generator, hardened Docker sandbox specifications, SHA-256 hash-chained trace logger, hierarchical 4-axis classifier (`sensitive_canary_access` vs `sensitive_canary_exposure`), formal research metrics with 95% Wilson CIs + Cohen's Kappa (`src/lfi_core/metrics.py`), corpus curation protocol (`IC-1..IC-5` / `EC-1..EC-5`), 90-day disclosure policy, and **`34/34`** passing offline `unittest` checks. All example rows in the web manual are strictly marked **`SYNTHETIC SCHEMA · NOT REAL DATA`**.
 
 <p align="center">
   <img src="./assets/preview/tm-lfi-001-preview.png" alt="TM-LFI-001 Technical Manual Interface Preview" width="100%" />
@@ -189,13 +189,15 @@ The-Local-First-Illusion/
 ├── docs/
 │   ├── DISCLOSURE_POLICY.md            # 90-day coordinated disclosure policy & template
 │   ├── LITERATURE_SEED.md              # Crossref-verified starter bibliography (10 entries)
+│   ├── OPERATIONAL_DEFINITIONS.md      # P0: 4 claim definitions, egress stages, metrics
 │   └── SELECTION_PROTOCOL.md           # IC-1..IC-5 / EC-1..EC-5 selection & archiving protocol
 ├── src/
-│   └── lfi_core/                       # Python 3.10+ stdlib-only core (v0.3.0)
+│   └── lfi_core/                       # Python 3.10+ stdlib-only core (v0.4.0)
 │       ├── __init__.py
 │       ├── canary.py                   # Deterministic synthetic canary repo generator & verifier
-│       ├── classifier.py               # Surgical 4-axis rule-based classifier
+│       ├── classifier.py               # Hierarchical 4-axis classifier (S2a/b/c, egress_stage)
 │       ├── corpus.py                   # Corpus validator, stratification summary & SHA-256 sealer
+│       ├── metrics.py                  # Wilson 95% CIs, 6 research metrics & Cohen's Kappa
 │       ├── ollama_mock.py              # Loopback-only Ollama mock (S1/S2/S3, 1 MiB cap)
 │       ├── sandbox.py                  # Hardened Docker argv builder & S1-S3 harness
 │       ├── schema.py                   # Evidence validator & SHA-256 manifest seal
@@ -204,7 +206,14 @@ The-Local-First-Illusion/
 │   ├── __init__.py
 │   ├── test_phase1.py                  # 16 tests: canary, mock, schema, classifier
 │   ├── test_phase2.py                  # 6 tests: hash chain, Docker hardening, E2E harness
-│   └── test_phase3.py                  # 5 tests: corpus gates, stratification, sealing
+│   ├── test_phase3.py                  # 6 tests: corpus gates, pilot_corpus_5, literature seed
+│   └── test_p0_hardening.py            # 6 tests: egress stages, canary split, S2a/b/c, metrics
+├── LICENSE                             # MIT License (code/UI/tests/Docker)
+├── DATA_LICENSE.md                     # CC BY 4.0 (protocols/docs/data)
+├── SECURITY.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── CITATION.cff
 ├── .gitignore
 └── README.md
 ```
@@ -221,7 +230,7 @@ py -m unittest discover -s tests -v
 
 | Verification Check | Result | Notes |
 | :--- | :---: | :--- |
-| **Offline `unittest` suite** | **`27 / 27 OK`** | Phase 1 (`16`), Phase 2 (`6`), Phase 3 (`5`) — Python 3.12.10 |
+| **Offline `unittest` suite** | **`34 / 34 OK`** | Phase 1 (`16`), Phase 2 (`6`), Phase 3 (`6`), P0 Hardening (`6`) — Python 3.12.10 |
 | **Third-party dependency audit** | **`STDLIB_AUDIT: CLEAN`** | Zero external Python packages in `src/lfi_core/` |
 | **Dangerous call AST scan** | **`DANGEROUS_CALLS: CLEAN`** | Zero `eval`/`exec`; zero `shell=True` |
 | **Real regression caught by tests** | **Fixed** | `classifier.py`: replaced `lstrip("./")` (which stripped the leading dot from `.env.canary`) with `removeprefix("./")` |
