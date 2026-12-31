@@ -116,7 +116,7 @@ An external socket is **never** automatically labeled `undocumented_telemetry`. 
 Development proceeds **one audited phase at a time** with offline unit tests (`unittest`) and integrity checks at every step:
 
 - [x] **Phase 0 — Identity, Technical Manual & Schema UI:** Brand mark (`L/I Aperture Monogram`), bilingual (`EN`/`ES`) light/dark interactive manual (`TM-LFI-001`), explicit Phase 0 synthetic markers, and 4-axis taxonomy specification.
-- [ ] **Phase 1 — Core Stdlib Infrastructure:** Lightweight Ollama mock (`S1`/`S2`/`S3`), synthetic canary repository generator, JSON evidence schema validator, and offline `unittest` suite.
+- [x] **Phase 1 — Core Stdlib Infrastructure:** Lightweight loopback-only Ollama mock (`S1`/`S2`/`S3`), deterministic synthetic canary repository generator & integrity verifier, forensic JSON evidence schema + SHA-256 manifest sealing, surgical 4-axis classifier, and `16/16` offline `unittest` suite (`STDLIB_AUDIT: CLEAN`).
 - [ ] **Phase 2 — Containerized Instrumentation:** Reproducible Docker sandbox recording network/DNS/process/file traces with UTC timestamps and SHA-256 manifests.
 - [ ] **Phase 3 — Corpus Curation:** Documented selection of `30–40` open-source AI developer tools with archived verbatim privacy claims.
 - [ ] **Phase 4 — Controlled Execution & Responsible Disclosure:** Full `S1`–`S3` audit runs, manual verification of candidate findings, and private maintainer notification for any serious leak prior to publication.
@@ -137,8 +137,24 @@ The-Local-First-Illusion/
 │   │   └── lfi-favicon.svg
 │   └── preview/
 │       └── tm-lfi-001-preview.png      # README interface preview
+├── src/
+│   └── lfi_core/                       # Phase 1 Python 3.10+ stdlib-only core
+│       ├── __init__.py
+│       ├── canary.py                   # Synthetic canary repo generator & verifier
+│       ├── classifier.py               # Surgical 4-axis rule-based classifier
+│       ├── ollama_mock.py              # Loopback-only Ollama mock (S1/S2/S3)
+│       └── schema.py                   # Evidence validator & SHA-256 manifest seal
+├── tests/
+│   ├── __init__.py
+│   └── test_phase1.py                  # Offline unittest suite (16/16 passing)
 ├── .gitignore
 └── README.md
+```
+
+### Run Offline Verification (Phase 1)
+
+```powershell
+py -m unittest discover -s tests -v
 ```
 
 ---
