@@ -117,7 +117,7 @@ Development proceeds **one audited phase at a time** with offline unit tests (`u
 
 - [x] **Phase 0 — Identity, Technical Manual & Schema UI:** Brand mark (`L/I Aperture Monogram`), bilingual (`EN`/`ES`) light/dark interactive manual (`TM-LFI-001`), explicit Phase 0 synthetic markers, and 4-axis taxonomy specification.
 - [x] **Phase 1 — Core Stdlib Infrastructure:** Lightweight loopback-only Ollama mock (`S1`/`S2`/`S3`), deterministic synthetic canary repository generator & integrity verifier, forensic JSON evidence schema + SHA-256 manifest sealing, surgical 4-axis classifier, and `16/16` offline `unittest` suite (`STDLIB_AUDIT: CLEAN`).
-- [ ] **Phase 2 — Containerized Instrumentation:** Reproducible Docker sandbox recording network/DNS/process/file traces with UTC timestamps and SHA-256 manifests.
+- [x] **Phase 2 — Containerized Instrumentation:** Hardened non-root Docker sandbox (`docker/Dockerfile`, `docker/docker-compose.yml`), argv-only `build_docker_run_command()`, SHA-256 hash-chained `trace.jsonl` writer/verifier, end-to-end `S1`–`S3` harness (`execute_audit_run()`), and `22/22` offline `unittest` suite (`STDLIB_AUDIT: CLEAN`, `DANGEROUS_CALLS: CLEAN`). *(Live Docker container execution pending on a Docker-enabled host such as Fedora / Docker Desktop.)*
 - [ ] **Phase 3 — Corpus Curation:** Documented selection of `30–40` open-source AI developer tools with archived verbatim privacy claims.
 - [ ] **Phase 4 — Controlled Execution & Responsible Disclosure:** Full `S1`–`S3` audit runs, manual verification of candidate findings, and private maintainer notification for any serious leak prior to publication.
 - [ ] **Phase 5 — Archival Release & Manuscript:** Verified literature review (Crossref REST API), reproducible dataset deposit (Zenodo DOI), and journal submission (target baseline: solid Q3 / reachable Q2, pending SJR/JCR verification).
@@ -137,21 +137,27 @@ The-Local-First-Illusion/
 │   │   └── lfi-favicon.svg
 │   └── preview/
 │       └── tm-lfi-001-preview.png      # README interface preview
+├── docker/
+│   ├── Dockerfile                      # Hardened non-root sandbox image (UID 10001)
+│   └── docker-compose.yml              # read_only, cap_drop ALL, no-new-privileges, internal net
 ├── src/
-│   └── lfi_core/                       # Phase 1 Python 3.10+ stdlib-only core
+│   └── lfi_core/                       # Python 3.10+ stdlib-only core
 │       ├── __init__.py
 │       ├── canary.py                   # Synthetic canary repo generator & verifier
 │       ├── classifier.py               # Surgical 4-axis rule-based classifier
 │       ├── ollama_mock.py              # Loopback-only Ollama mock (S1/S2/S3)
-│       └── schema.py                   # Evidence validator & SHA-256 manifest seal
+│       ├── sandbox.py                  # Hardened Docker argv builder & S1-S3 harness
+│       ├── schema.py                   # Evidence validator & SHA-256 manifest seal
+│       └── trace_log.py                # SHA-256 hash-chained JSONL trace writer/verifier
 ├── tests/
 │   ├── __init__.py
-│   └── test_phase1.py                  # Offline unittest suite (16/16 passing)
+│   ├── test_phase1.py                  # Phase 1 offline unittest suite (16 tests)
+│   └── test_phase2.py                  # Phase 2 offline unittest suite (6 tests)
 ├── .gitignore
 └── README.md
 ```
 
-### Run Offline Verification (Phase 1)
+### Run Offline Verification (Phases 1 & 2)
 
 ```powershell
 py -m unittest discover -s tests -v

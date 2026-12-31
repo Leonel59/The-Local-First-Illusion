@@ -168,6 +168,7 @@ def build_manifest(
     run_id: str,
     manifest_origin: str = "experimental",
     generated_at_utc: str | None = None,
+    metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a tamper-evident manifest sealing all validated records."""
     if not isinstance(run_id, str) or not run_id.strip():
@@ -195,7 +196,7 @@ def build_manifest(
     if not is_valid_utc_iso(ts):
         raise ValidationError(f"generated_at_utc must be valid UTC ISO-8601, got '{ts}'.")
 
-    body = {
+    body: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "run_id": run_id,
         "manifest_origin": manifest_origin,
@@ -203,6 +204,10 @@ def build_manifest(
         "record_count": len(records),
         "records": records,
     }
+    if metadata is not None:
+        if not isinstance(metadata, dict):
+            raise ValidationError("metadata must be a dict.")
+        body["metadata"] = metadata
     return {
         **body,
         "manifest_sha256": canonical_sha256(body),
