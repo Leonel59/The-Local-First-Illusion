@@ -534,6 +534,7 @@
           <a href="#fig-01">FIG. 01</a>
           <a href="#sec-02">SEC. 02</a>
           <a href="#sec-03">SEC. 03</a>
+          <a href="#sec-04">SEC. 04</a>
           <a href="https://github.com/Leonel59/The-Local-First-Illusion">GitHub</a>
         </div>
         <button class="theme-btn" id="lang-toggle" type="button" aria-label="Switch language EN/ES">
@@ -543,7 +544,7 @@
           <span class="theme-dot"></span>
           <span id="theme-label">Dark</span>
         </button>
-        <span class="rev-stamp" id="i-rev">REV 0 · PHASE 0 SCHEMA</span>
+        <div class="rev-stamp" id="i-rev">REV 0.3 · PHASES 0–3 READY</div>
       </div>
     </div>
 
@@ -567,14 +568,14 @@
           <div class="sp-s" id="i-sp2s">Nominal / Fault / Clean</div>
         </div>
         <div class="spec-cell">
-          <div class="sp-k" id="i-sp3k">Taxonomy</div>
-          <div class="sp-v">05</div>
-          <div class="sp-s" id="i-sp3s">False-positive hardened</div>
+          <div class="sp-k" id="i-sp3k">Offline Tests</div>
+          <div class="sp-v" style="color:var(--ok)">27/27</div>
+          <div class="sp-s" id="i-sp3s">Python 3.12 stdlib-only</div>
         </div>
         <div class="spec-cell">
           <div class="sp-k" id="i-sp4k">Runs Executed</div>
           <div class="sp-v" style="color:var(--orange)">00</div>
-          <div class="sp-s" id="i-sp4s">Phase 0 design stage</div>
+          <div class="sp-s" id="i-sp4s">Pending corpus curation</div>
         </div>
       </div>
     </section>
@@ -691,6 +692,62 @@
       </div>
     </section>
 
+    <div class="sec-bar" id="sec-04">
+      <div class="sec-title"><span>SEC. 04</span><em id="i-sec04" style="font-style:normal">Forensic Readiness &amp; Phase Status Matrix</em></div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--ok)" id="i-audit-flag">STDLIB_AUDIT: CLEAN · DANGEROUS_CALLS: CLEAN</div>
+    </div>
+
+    <section class="table-wrap" style="border-right:none;border-bottom:1.5px solid var(--rule)">
+      <table>
+        <thead>
+          <tr>
+            <th id="i-p-col1">Phase</th>
+            <th id="i-p-col2">Component</th>
+            <th id="i-p-col3">Security &amp; Forensic Invariants</th>
+            <th id="i-p-col4">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>00</strong></td>
+            <td id="i-p0-t">Identity, Manual &amp; Schema UI</td>
+            <td id="i-p0-d">Official [L!] SVG kit, EN/ES + Light/Dark manual, synthetic data flags</td>
+            <td><span class="badge b-ok" id="i-st-done0">COMPLETE</span></td>
+          </tr>
+          <tr>
+            <td><strong>01</strong></td>
+            <td id="i-p1-t">Core Stdlib (mock, canary, schema, classifier)</td>
+            <td id="i-p1-d">Loopback-only bind, 1 MiB cap (413), anti-demo-mixing guard, 4-axis rules</td>
+            <td><span class="badge b-ok" id="i-st-done1">COMPLETE · 16 TESTS</span></td>
+          </tr>
+          <tr>
+            <td><strong>02</strong></td>
+            <td id="i-p2-t">Hardened Docker Sandbox &amp; Hash Chain</td>
+            <td id="i-p2-d">UID 10001, read_only, cap_drop ALL, no-new-privileges, SHA-256 JSONL chain</td>
+            <td><span class="badge b-ok" id="i-st-done2">COMPLETE · 6 TESTS</span></td>
+          </tr>
+          <tr>
+            <td><strong>03</strong></td>
+            <td id="i-p3-t">Corpus Selection Protocol &amp; Validator</td>
+            <td id="i-p3-d">IC-1..IC-5 / EC-1..EC-5, commit pinning, anti-placeholder guard (0/30–40 curated)</td>
+            <td><span class="badge" id="i-st-proto3">PROTOCOL READY · 5 TESTS</span></td>
+          </tr>
+          <tr>
+            <td><strong>04</strong></td>
+            <td id="i-p4-t">Controlled Execution &amp; Disclosure</td>
+            <td id="i-p4-d">Real S1–S3 Docker runs, manual triage, private maintainer notification</td>
+            <td><span class="badge b-crit" id="i-st-pend4">PENDING</span></td>
+          </tr>
+          <tr>
+            <td><strong>05</strong></td>
+            <td id="i-p5-t">Literature, Zenodo Archive &amp; Paper</td>
+            <td id="i-p5-d">Crossref-verified citations, reproducible DOI dataset, journal submission</td>
+            <td><span class="badge b-crit" id="i-st-pend5">PENDING</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
     <footer class="colophon">
       <div><strong>LUIS LEONEL MEJÍA ROMERO</strong> · ORCID 0009-0002-4199-7460 · COLOPHON · ASTROLABE · BABELAUDIT</div>
       <div id="i-footer-r">PHASE 0 · RESPONSIBLE DISCLOSURE POLICY · OPEN REPRODUCIBLE SCIENCE</div>
@@ -714,13 +771,13 @@
         darkBtn: "Dark",
         lightBtn: "Light",
         docTitle: "TM-LFI-001 · Technical Manual",
-        rev: "REV 0 · PHASE 0 SCHEMA",
+        rev: "REV 0.3 · PHASES 0–3 READY",
         kicker: "Open-Source Empirical Security Audit · Reproducible Protocol",
         abstract: "An empirical audit of privacy claims, network egress, and fallback behavior in self-hosted AI developer tools—executed inside a reproducible Docker sandbox with synthetic canary tokens and a lightweight Ollama mock.",
         sp1k: "Sample Target", sp1s: "Open-source AI dev tools",
         sp2k: "Scenarios", sp2s: "Nominal / Fault / Clean",
-        sp3k: "Taxonomy", sp3s: "False-positive hardened",
-        sp4k: "Runs Executed", sp4s: "Phase 0 design stage",
+        sp3k: "Offline Tests", sp3s: "Python 3.12 stdlib-only",
+        sp4k: "Runs Executed", sp4s: "Pending corpus curation",
         fig01: "Containment & Loopback Architecture",
         btnS1: "S1 · Normal", btnS2: "S2 · Fault", btnS3: "S3 · Clean",
         callout: "<strong>INTEGRITY RULE:</strong> Zero real credentials, zero TLS pinning bypass, zero invented metrics. All table rows below are synthetic Phase 0 schema placeholders.",
@@ -741,7 +798,16 @@
         rule3: "RULE: Outbound egress verified NOT to be update check or declared telemetry + absent from docs + contradicts claim.",
         rule4: "RULE: File/process trace records read of synthetic canary token OR canary string appears in outbound request.",
         rule5: "RULE: Absent in S1 (200 OK) + appears in S2 (refuse/500/timeout) toward remote inference host without prompt.",
-        footerR: "PHASE 0 · RESPONSIBLE DISCLOSURE POLICY · OPEN REPRODUCIBLE SCIENCE",
+        sec04: "Forensic Readiness & Phase Status Matrix",
+        auditFlag: "STDLIB_AUDIT: CLEAN · DANGEROUS_CALLS: CLEAN",
+        pCol1: "Phase", pCol2: "Component", pCol3: "Security & Forensic Invariants", pCol4: "Status",
+        p0t: "Identity, Manual & Schema UI", p0d: "Official [L!] SVG kit, EN/ES + Light/Dark manual, synthetic data flags", stDone0: "COMPLETE",
+        p1t: "Core Stdlib (mock, canary, schema, classifier)", p1d: "Loopback-only bind, 1 MiB cap (413), anti-demo-mixing guard, 4-axis rules", stDone1: "COMPLETE · 16 TESTS",
+        p2t: "Hardened Docker Sandbox & Hash Chain", p2d: "UID 10001, read_only, cap_drop ALL, no-new-privileges, SHA-256 JSONL chain", stDone2: "COMPLETE · 6 TESTS",
+        p3t: "Corpus Selection Protocol & Validator", p3d: "IC-1..IC-5 / EC-1..EC-5, commit pinning, anti-placeholder guard (0/30–40 curated)", stProto3: "PROTOCOL READY · 5 TESTS",
+        p4t: "Controlled Execution & Disclosure", p4d: "Real S1–S3 Docker runs, manual triage, private maintainer notification", stPend4: "PENDING",
+        p5t: "Literature, Zenodo Archive & Paper", p5d: "Crossref-verified citations, reproducible DOI dataset, journal submission", stPend5: "PENDING",
+        footerR: "PHASE 0–3 INFRASTRUCTURE COMPLETE · 00 EXPERIMENTAL RUNS EXECUTED",
         dId: "Specimen ID", dMeta: "Version · Commit · Environment · UTC", dCls: "Classification",
         dQuote: "Vendor-Declared Privacy Claim", dObs: "Observed Behavior", dCfg: "Config-Expected", dEv: "Confirming Evidence",
         dSha: "SHA-256 Integrity Hash",
@@ -753,13 +819,13 @@
         darkBtn: "Oscuro",
         lightBtn: "Claro",
         docTitle: "TM-LFI-001 · Manual Técnico",
-        rev: "REV 0 · ESQUEMA FASE 0",
+        rev: "REV 0.3 · FASES 0–3 LISTAS",
         kicker: "Auditoría Empírica de Seguridad Open-Source · Protocolo Reproducible",
         abstract: "Auditoría empírica de promesas de privacidad, tráfico saliente y comportamiento de fallback en herramientas de IA self-hosted para desarrolladores—ejecutada en un sandbox Docker reproducible con canary tokens sintéticos y un mock ligero de Ollama.",
         sp1k: "Muestra objetivo", sp1s: "Herramientas IA open-source",
         sp2k: "Escenarios", sp2s: "Normal / Fallo / Limpio",
-        sp3k: "Taxonomía", sp3s: "Control de falsos positivos",
-        sp4k: "Corridas hechas", sp4s: "Etapa de diseño Fase 0",
+        sp3k: "Pruebas offline", sp3s: "Python 3.12 stdlib puro",
+        sp4k: "Corridas hechas", sp4s: "Pendiente curaduría real",
         fig01: "Arquitectura de Contención y Loopback",
         btnS1: "S1 · Normal", btnS2: "S2 · Fallo", btnS3: "S3 · Limpio",
         callout: "<strong>REGLA DE INTEGRIDAD:</strong> Cero credenciales reales, cero evasión de TLS pinning, cero métricas inventadas. Todas las filas inferiores son marcadores sintéticos de Fase 0.",
@@ -780,7 +846,16 @@
         rule3: "REGLA: Salida verificada que NO es update check ni telemetría declarada + ausente en docs + contradice promesa.",
         rule4: "REGLA: Traza de archivo/proceso registra lectura de canary sintético O cadena canary en tráfico saliente.",
         rule5: "REGLA: Ausente en S1 (200 OK) + aparece en S2 (refuse/500/timeout) hacia host remoto sin aviso al usuario.",
-        footerR: "FASE 0 · DIVULGACIÓN RESPONSABLE · CIENCIA ABIERTA REPRODUCIBLE",
+        sec04: "Madurez Forense y Estado por Fase",
+        auditFlag: "STDLIB_AUDIT: CLEAN · DANGEROUS_CALLS: CLEAN",
+        pCol1: "Fase", pCol2: "Componente", pCol3: "Invariantes de Seguridad y Forense", pCol4: "Estado",
+        p0t: "Identidad, Manual y UI de Esquema", p0d: "Kit SVG oficial [L!], manual EN/ES + Claro/Oscuro, etiquetas sintéticas", stDone0: "COMPLETA",
+        p1t: "Núcleo Stdlib (mock, canary, schema, classifier)", p1d: "Bind solo loopback, tope 1 MiB (413), anti-mezcla demo, reglas 4 ejes", stDone1: "COMPLETA · 16 TESTS",
+        p2t: "Sandbox Docker Endurecido y Cadena Hash", p2d: "UID 10001, read_only, cap_drop ALL, no-new-privileges, JSONL SHA-256", stDone2: "COMPLETA · 6 TESTS",
+        p3t: "Protocolo de Curaduría y Validador", p3d: "IC-1..IC-5 / EC-1..EC-5, commit fijado, anti-placeholders (0/30–40)", stProto3: "PROTOCOLO LISTO · 5 TESTS",
+        p4t: "Ejecución Controlada y Divulgación", p4d: "Corridas reales S1–S3 en Docker, triaje manual y aviso privado", stPend4: "PENDIENTE",
+        p5t: "Literatura, Archivo Zenodo y Manuscrito", p5d: "Citas verificadas Crossref, dataset con DOI y envío a revista", stPend5: "PENDIENTE",
+        footerR: "INFRAESTRUCTURA FASES 0–3 COMPLETA · 00 CORRIDAS EXPERIMENTALES REALES",
         dId: "ID de Espécimen", dMeta: "Versión · Commit · Entorno · UTC", dCls: "Clasificación",
         dQuote: "Comportamiento Declarado por el Fabricante", dObs: "Comportamiento Observado", dCfg: "Esperado según Configuración", dEv: "Evidencia Confirmatoria",
         dSha: "Hash SHA-256 de Integridad",
@@ -1048,6 +1123,30 @@
       document.getElementById("i-rule3").textContent = d.rule3;
       document.getElementById("i-rule4").textContent = d.rule4;
       document.getElementById("i-rule5").textContent = d.rule5;
+      document.getElementById("i-sec04").textContent = d.sec04;
+      document.getElementById("i-audit-flag").textContent = d.auditFlag;
+      document.getElementById("i-p-col1").textContent = d.pCol1;
+      document.getElementById("i-p-col2").textContent = d.pCol2;
+      document.getElementById("i-p-col3").textContent = d.pCol3;
+      document.getElementById("i-p-col4").textContent = d.pCol4;
+      document.getElementById("i-p0-t").textContent = d.p0t;
+      document.getElementById("i-p0-d").textContent = d.p0d;
+      document.getElementById("i-st-done0").textContent = d.stDone0;
+      document.getElementById("i-p1-t").textContent = d.p1t;
+      document.getElementById("i-p1-d").textContent = d.p1d;
+      document.getElementById("i-st-done1").textContent = d.stDone1;
+      document.getElementById("i-p2-t").textContent = d.p2t;
+      document.getElementById("i-p2-d").textContent = d.p2d;
+      document.getElementById("i-st-done2").textContent = d.stDone2;
+      document.getElementById("i-p3-t").textContent = d.p3t;
+      document.getElementById("i-p3-d").textContent = d.p3d;
+      document.getElementById("i-st-proto3").textContent = d.stProto3;
+      document.getElementById("i-p4-t").textContent = d.p4t;
+      document.getElementById("i-p4-d").textContent = d.p4d;
+      document.getElementById("i-st-pend4").textContent = d.stPend4;
+      document.getElementById("i-p5-t").textContent = d.p5t;
+      document.getElementById("i-p5-d").textContent = d.p5d;
+      document.getElementById("i-st-pend5").textContent = d.stPend5;
       document.getElementById("i-footer-r").textContent = d.footerR;
       themeLabel.textContent = html.getAttribute("data-theme") === "dark" ? d.lightBtn : d.darkBtn;
       renderScenario(activeScn);

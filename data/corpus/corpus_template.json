@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "status": "pending_curation",
+  "note": "Protocol locked in docs/SELECTION_PROTOCOL.md. Populate ONLY with verified OSS repositories, pinned commit SHAs, and verbatim privacy claims before Phase 4 execution.",
+  "target_sample": {
+    "min": 30,
+    "max": 40,
+    "categories": {
+      "cli": "8-12",
+      "editor_extension": "8-10",
+      "mcp": "7-9",
+      "self_hosted": "7-9"
+    }
+  },
+  "entries": []
+}

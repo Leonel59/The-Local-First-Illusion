@@ -2,6 +2,15 @@
 
 from .canary import generate_canary_repo, verify_canary_repo
 from .classifier import ClassificationResult, classify_event
+from .corpus import (
+    ALLOWED_CATEGORIES,
+    ALLOWED_CLAIM_TYPES,
+    MANDATORY_GATES,
+    seal_corpus_manifest,
+    summarize_corpus,
+    validate_corpus_entry,
+    verify_corpus_manifest,
+)
 from .ollama_mock import MockOllamaServer, MockRequestLog
 from .sandbox import SandboxConfig, build_docker_run_command, execute_audit_run
 from .schema import (
@@ -17,13 +26,16 @@ from .schema import (
 )
 from .trace_log import TraceWriter, verify_trace_file
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
+    "ALLOWED_CATEGORIES",
+    "ALLOWED_CLAIM_TYPES",
     "ALLOWED_ORIGINS",
     "ALLOWED_SCENARIOS",
     "CONTROL_CLASSES",
     "ClassificationResult",
+    "MANDATORY_GATES",
     "MockOllamaServer",
     "MockRequestLog",
     "SandboxConfig",
@@ -37,8 +49,12 @@ __all__ = [
     "classify_event",
     "execute_audit_run",
     "generate_canary_repo",
+    "seal_corpus_manifest",
+    "summarize_corpus",
+    "validate_corpus_entry",
     "validate_record",
     "verify_canary_repo",
+    "verify_corpus_manifest",
     "verify_manifest",
     "verify_trace_file",
 ]

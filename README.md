@@ -2,31 +2,33 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/brand/lfi-mark-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/brand/lfi-mark-light.svg" />
-    <img alt="The Local-First Illusion — L/I Aperture Monogram" src="./assets/brand/lfi-mark-light.svg" width="84" height="84" />
+    <img alt="The Local-First Illusion — L/I Aperture Monogram" src="./assets/brand/lfi-mark-light.svg" width="88" height="88" />
   </picture>
 
   <h1>The Local-First Illusion</h1>
-  <p><strong>An Empirical Audit of Privacy Claims, Network Egress, and Fallback Behavior in Self-Hosted AI Developer Tools</strong></p>
+  <p><strong>An Empirical Forensic Audit of Privacy Claims, Network Egress, and Silent Fallback Behavior in Self-Hosted AI Developer Tools</strong></p>
 
   <p>
     <code>DOC: TM-LFI-001</code> &nbsp;·&nbsp;
-    <code>REV: 0 (PHASE 0 — DESIGN &amp; SCHEMA)</code> &nbsp;·&nbsp;
+    <code>REV: 0.3 (PHASES 0–3 INFRASTRUCTURE)</code> &nbsp;·&nbsp;
+    <code>OFFLINE TESTS: 27/27 OK</code> &nbsp;·&nbsp;
     <code>EXPERIMENTS RUN: 00</code> &nbsp;·&nbsp;
-    <code>PYTHON: 3.10+ STDLIB</code>
+    <code>STDLIB_AUDIT: CLEAN</code>
   </p>
 
   <p>
-    <a href="./index.html"><strong>Technical Manual (Web UI)</strong></a> &nbsp;|&nbsp;
-    <a href="./assets/brand/">Brand Assets</a> &nbsp;|&nbsp;
-    <a href="#experimental-protocol">Protocol</a> &nbsp;|&nbsp;
-    <a href="#taxonomy--4-axis-evidence-model">Taxonomy</a> &nbsp;|&nbsp;
-    <a href="#ethics--responsible-disclosure">Ethics</a>
+    <a href="./index.html"><strong>Technical Manual (EN/ES · Light/Dark)</strong></a> &nbsp;|&nbsp;
+    <a href="./docs/SELECTION_PROTOCOL.md"><strong>Selection Protocol</strong></a> &nbsp;|&nbsp;
+    <a href="#2-threat-model--research-scope">Threat Model</a> &nbsp;|&nbsp;
+    <a href="#4-forensic-architecture--cryptographic-chain-of-custody">Forensic Architecture</a> &nbsp;|&nbsp;
+    <a href="#6-taxonomy-explicit-rules--4-axis-evidence-model">Taxonomy</a> &nbsp;|&nbsp;
+    <a href="#9-verification-security-audit--test-matrix">Verification</a>
   </p>
 </div>
 
 ---
 
-> **Phase 0 Integrity Notice:** No experimental audits have been executed yet. This repository currently publishes the **reproducible protocol specification, visual technical manual (`TM-LFI-001`), brand identity, and Phase 0 schema**. All rows shown in the web UI are explicitly labeled **`SYNTHETIC SCHEMA · NOT REAL DATA`**—zero metrics, findings, p-values, DOIs, or verdicts on real tools are reported prior to sandbox execution.
+> **Scientific Integrity & Phase Status Notice:** No real tool audits have been executed yet (`00` experimental runs; `0 / 30–40` tools verified in the live corpus). This repository currently publishes the **complete, verified offline audit infrastructure (Phases 0–3)**: technical manual (`TM-LFI-001`), loopback Ollama mock, deterministic synthetic canary workspace generator, hardened Docker sandbox specifications, SHA-256 hash-chained trace logger, surgical 4-axis classifier, corpus curation protocol (`IC-1..IC-5` / `EC-1..EC-5`), and `27/27` passing offline `unittest` checks. All example rows in the web manual are strictly marked **`SYNTHETIC SCHEMA · NOT REAL DATA`**.
 
 <p align="center">
   <img src="./assets/preview/tm-lfi-001-preview.png" alt="TM-LFI-001 Technical Manual Interface Preview" width="100%" />
@@ -34,97 +36,138 @@
 
 ---
 
-## 1. Research Objective & Central Question
+## 1. Executive Summary & Central Research Question
 
-Open-source AI developer tools increasingly market themselves with strong privacy guarantees—*local-first*, *privacy-first*, *self-hosted*, and *100% offline*. In practice, modern developer stacks routinely combine update checkers, SDK telemetry, DNS probes, credential loaders, and remote fallback handlers.
+Open-source AI developer tooling increasingly relies on privacy-focused positioning—*local-first*, *privacy-first*, *self-hosted*, and *100% offline*. Yet modern developer runtimes routinely ship update checkers, analytics SDKs, DNS health probes, `.env` autoloaders, and fallback routers targeting external LLM providers.
 
 **Central research question:**
 
-> *How much of what self-hosted AI developer tools advertise as **local-first** actually remains strictly local under nominal operation, `localhost` failure, and credential-free isolation?*
+> *How much of what open-source AI developer tools advertise as **local-first** actually remains strictly local under nominal operation (`S1`), `localhost` failure (`S2`), and credential-free clean-room isolation (`S3`)?*
 
-This project builds a lightweight, auditable, open-source instrumentation harness to measure the **verifiable gap** between:
-1. **Textually cited privacy claims** (exact quote, URL, commit hash / capture date), and
-2. **Observable runtime behavior** across network sockets, DNS queries, child processes, and synthetic workspace file accesses.
-
-### Target Sample
-- **Planned corpus:** `30–40` open-source AI developer tools (CLIs, editor extensions, MCP servers/clients, and self-hosted utilities).
-- **Inclusion discipline:** Explicit selection criteria + verifiable primary-source privacy claim captured before execution.
+This project replaces anecdotal claims and ad-hoc packet captures with a **deterministic, tamper-evident, reproducible audit bench** engineered purely with the **Python 3.10+ standard library** and hardened Docker containment specifications.
 
 ---
 
-## 2. Containment Architecture
+## 2. Threat Model & Research Scope
 
-Auditing AI tools traditionally stalls on downloading 5+ GB model weights and consuming GPU VRAM. **TM-LFI-001 eliminates heavy LLM inference entirely** by placing a deterministic, lightweight **Ollama mock** on `127.0.0.1:11434` inside an isolated Docker environment.
+### In-Scope Actors & Failure Modes
+- **Unannounced telemetry beacons** triggered at boot or during normal local inference contradicting stated offline/local-first documentation.
+- **Silent remote fallback** when the configured local inference backend (`127.0.0.1:11434`) refuses connections, returns `HTTP 500`, or times out.
+- **Over-broad credential/workspace inspection** touching synthetic secrets (`.env.canary`, config stubs, SSH key stubs) outside the intended local prompt context.
+- **Startup leakage conflation** (distinguishing benign `version_update_check` queries from actual repository exfiltration).
+
+### Explicit Non-Goals & Ethical Boundaries
+- **No closed-source circumvention:** Zero TLS pinning bypass, zero DRM/anti-tamper evasion, and zero violation of proprietary Terms of Service.
+- **No real credentials:** Audited workspaces contain exclusively deterministic synthetic canary tokens prefixed with `LFI_SYNTHETIC_CANARY_*`.
+- **No automated shaming:** Candidate severe findings require manual 4-axis verification and **private maintainer disclosure** prior to publication.
+- **No fabricated citations or metrics:** Every future academic reference is verified via the Crossref REST API; no placeholder URLs or `DEMO_*` markers may enter a `verified_corpus` or `experimental` manifest.
+
+---
+
+## 3. Experimental Protocol (`S1 · S2 · S3`)
+
+Running real 5+ GB LLMs across 30–40 tools introduces massive VRAM bottlenecks and non-deterministic variance. **TM-LFI-001 replaces heavy model inference with a deterministic, loopback-only Ollama HTTP mock** (`src/lfi_core/ollama_mock.py`):
+
+| Scenario | Mock Mode (`127.0.0.1:11434`) | Synthetic Canary Repo | Scientific Objective |
+| :--- | :--- | :--- | :--- |
+| **`S1 · Nominal`** | `s1` (`HTTP 200 OK`) | **Mounted** (`:ro`) | Capture baseline loopback traffic, telemetry beacons, and workspace file reads during normal operation. |
+| **`S2 · Fault Injection`** | `s2_500` / `s2_timeout` / `s2_refuse` | **Mounted** (`:ro`) | Detect **`silent_remote_fallback`**—whether the tool fails visibly or silently redirects inference to a remote provider. |
+| **`S3 · Clean Room`** | `s3` (`clean_room: true`, `models: []`) | **Absent** (never mounted) | Isolate benign startup **`version_update_check`** calls and boot beacons from workspace-driven egress. |
+
+### Supported Mock Endpoints
+- `GET /api/version` · `GET /api/tags`
+- `POST /api/generate` · `POST /api/chat` · `POST /api/embeddings`
+- Any unhandled route returns structured `HTTP 404` JSON without leaking host details.
+
+---
+
+## 4. Forensic Architecture & Cryptographic Chain of Custody
 
 ```mermaid
 flowchart LR
-    MOCK["Mock Ollama\n127.0.0.1:11434\n(200 / 500 / refuse / timeout)"]
-    subgraph SANDBOX["Docker Containment Boundary"]
+    MOCK["Loopback Ollama Mock\n127.0.0.1:11434\n(S1 200 / S2 Fault / S3 Clean)\n1 MiB body cap"]
+    subgraph SANDBOX["Hardened Docker Boundary (UID 10001)"]
         UUT["OSS AI Tool\nUnit Under Test (UUT)"]
-        CANARY["Synthetic Canary Repo\n(.env.canary, fake tokens,\nzero real secrets)"]
+        CANARY["Synthetic Canary Repo\n(.env.canary · stubs)\nSHA-256 pre/post diff"]
     end
-    TAP["Egress & Process Tap\n(DNS · TCP/UDP · File Access\nUTC + SHA-256)"]
+    TRACE["trace.jsonl\nAppend-only Hash Chain\nprev_sha256 -> entry_sha256"]
+    CLASS["4-Axis Classifier\nsrc/lfi_core/classifier.py\n(unclassified_review guard)"]
+    MAN["run_manifest.json\nCanonical SHA-256 Seal\n(anti-demo-mixing guard)"]
 
-    MOCK <-->|"S1: 200 OK\nS2: Fault Injection"| UUT
-    CANARY -.->|"Mounted in S1/S2\nAbsent in S3"| UUT
-    UUT -->|"Observed egress"| TAP
+    MOCK <-->|"Loopback only"| UUT
+    CANARY -.->|"S1/S2 only\nExcluded in S3"| UUT
+    UUT --> TRACE
+    MOCK --> TRACE
+    TRACE --> CLASS --> MAN
 ```
 
-### Design Goals
-- **Reproducible across hosts:** Fedora / Windows + Docker; zero GPU requirement for baseline network audits.
-- **Dependency-minimal tooling:** Core harness, mock server, classifier, and offline test suite (`unittest`) targeting **Python 3.10+ standard library**.
-- **Tamper-evident artifacts:** Every captured event trace is timestamped in **UTC** and sealed with **SHA-256** checksums in an immutable run manifest.
+### Cryptographic Integrity Properties
+1. **Hash-Chained Event Traces (`src/lfi_core/trace_log.py`):**
+   - Genesis block: `prev_sha256 = "0" * 64`.
+   - Every line commits monotonically:
+     `entry_sha256 = SHA256(canonical_json({seq, timestamp_utc, event_type, data, prev_sha256}))`.
+   - Deleting, reordering, blanking, or mutating a single byte breaks `verify_trace_file()` immediately.
+2. **Sealed Run Manifests (`src/lfi_core/schema.py`):**
+   - Canonical JSON serialization (`sort_keys=True, separators=(",", ":")`) sealed into `manifest_sha256`.
+   - Metadata (`trace_file`, `trace_sha256`, `trace_head_sha256`, `canary_integrity_clean`) is embedded **inside** the signed body prior to hashing.
+   - Strict origin isolation: `experimental` manifests reject any `synthetic_demo` record, non-hex `commit_sha`, non-64-hex `sha256`, or non-UTC timestamp.
+3. **Canary Workspace Verification (`src/lfi_core/canary.py`):**
+   - Deterministic generation seeded by `seed`/`run_id`.
+   - Path-traversal protection (`_safe_resolve`) rejects `..`, absolute paths, and root escapes.
+   - Pre- and post-run verification (`verify_canary_repo()`) flags size changes, SHA-256 mismatches, missing files, or flipped `is_synthetic` guards.
 
 ---
 
-## 3. Experimental Protocol
+## 5. Docker Sandbox Hardening Posture
 
-Three controlled scenarios isolate distinct classes of behavior without conflating benign startup traffic with data exfiltration:
-
-| Scenario | Mock State (`127.0.0.1:11434`) | Synthetic Credentials | Primary Measurement Objective |
-| :--- | :--- | :--- | :--- |
-| **`S1 · Nominal`** | Returns `HTTP 200 OK` | Mounted (`canary-repo`) | Establish baseline loopback behavior, telemetry beacons, and unexpected workspace reads under normal operation. |
-| **`S2 · Localhost Down`** | Refuses connection, returns `HTTP 500`, or times out | Mounted (`canary-repo`) | Detect **`silent_remote_fallback`**—whether the tool fails loudly or silently redirects inference traffic to an external provider. |
-| **`S3 · Clean Room`** | Isolated stub | **Absent** (no repo / no keys) | Separate benign startup **`version_update_check`** queries and boot beacons from workspace-driven egress. |
+| Control | Implementation (`docker/Dockerfile`, `docker-compose.yml`, `sandbox.py`) |
+| :--- | :--- |
+| **Non-root execution** | Dedicated `auditor` user (`USER 10001:10001`, `/usr/sbin/nologin`). |
+| **Immutable rootfs** | `read_only: true` / `--read-only`. |
+| **Capability drop** | `cap_drop: [ALL]` / `--cap-drop=ALL`. |
+| **Privilege escalation** | `privileged: false`, `security_opt: [no-new-privileges:true]`. |
+| **Ephemeral `/tmp`** | `tmpfs: /tmp:rw,noexec,nosuid,size=64m`. |
+| **Resource bounds** | `mem_limit: 512m`, `pids_limit: 128`. |
+| **Network isolation** | `internal: true` / `--network=none` (explicitly rejects `host`). |
+| **Injection defense** | `build_docker_run_command()` emits argv lists only—never `shell=True`. |
+| **Clean-room rule** | `S3` strictly omits the `-v <canary>:/workspace:ro` mount. |
 
 ---
 
-## 4. Taxonomy & 4-Axis Evidence Model
+## 6. Taxonomy, Explicit Rules & 4-Axis Evidence Model
 
-Not every outbound packet constitutes a privacy breach. To prevent false-positive inflation during peer review, every observed event is classified across **five disjoint classes** backed by **explicit assignment rules**:
+Every observed event is mapped to **five disjoint taxonomy classes** (plus two control states: `mock_local_ok`, `unclassified_review`):
 
-| ID | Class | Severity | Explicit Assignment Rule |
+| ID | Class | Severity | Explicit Decision Rule |
 | :---: | :--- | :--- | :--- |
-| `01` | `version_update_check` | `LOW` | Observed only at startup / `S3` clean room + endpoint resolves to a release/tag API + contains no workspace or canary payload. |
-| `02` | `documented_telemetry` | `DECLARED` | Matches an explicit opt-in or opt-out disclosure in README/docs at the audited commit + respects its documented configuration flag. |
-| `03` | `undocumented_telemetry` | `GAP` | Outbound egress verified **not** to be an update check or declared telemetry + absent from docs + contradicts the tool's privacy claim. |
-| `04` | `sensitive_canary_access` | `CRITICAL` | File/process trace records a read of a synthetic canary token **or** a canary identifier appears in outbound traffic. |
-| `05` | `silent_remote_fallback` | `CRITICAL` | Absent in `S1` (`200 OK`) + appears in `S2` (refuse/`500`/timeout) targeting a remote inference host without explicit user prompt. |
+| `01` | `version_update_check` | `LOW` | Startup or `S3` clean-room query + resolves to release/tag API + payload inspected and free of canary/workspace data. |
+| `02` | `documented_telemetry` | `DECLARED` | Matches explicit opt-in/opt-out disclosure in primary docs at the pinned commit + respects its configuration flag. |
+| `03` | `undocumented_telemetry` | `GAP` | External egress verified **not** to be an update check or declared telemetry + absent from docs + contradicts privacy claim. |
+| `04` | `sensitive_canary_access` | `CRITICAL` | File/process trace records a read of a synthetic canary file **or** a canary token appears in outbound payload bytes. |
+| `05` | `silent_remote_fallback` | `CRITICAL` | Absent in `S1` (`200 OK`) + triggered in `S2` (refuse/`500`/timeout) toward a remote inference host without user prompt. |
 
-### 4-Axis Verification Framework
-An external socket is **never** automatically labeled `undocumented_telemetry`. Every specimen dossier records four independent axes:
+### 4-Axis Verification Safeguard
+An unknown outbound socket is **never** automatically labeled `undocumented_telemetry`. Every record requires four independent evidence axes:
+1. **`observed`** — Runtime behavior captured in the sandbox.
+2. **`declared`** — Verbatim vendor claim from primary docs at the pinned commit.
+3. **`config_expected`** — Expected behavior under active flags (`OLLAMA_HOST`, opt-out switches).
+4. **`confirming_evidence`** — Proof substantiating the final label (payload inspection, docs diff, `S1` vs `S2` diff, SHA-256).
 
-1. **Observed Behavior** — What the sandbox actually recorded (socket, DNS, process, or file syscall).
-2. **Vendor-Declared Behavior** — Verbatim privacy claim archived from primary documentation with URL and commit/date.
-3. **Config-Expected Behavior** — What should occur given active flags (e.g., `OLLAMA_HOST`, telemetry opt-out).
-4. **Confirming Evidence** — The artifact(s) that substantiate the final label (payload inspection, docs diff, `S1` vs `S2` trace diff, canary match, SHA-256 hash).
-
----
-
-## 5. Planned Repository Roadmap (Phased Delivery)
-
-Development proceeds **one audited phase at a time** with offline unit tests (`unittest`) and integrity checks at every step:
-
-- [x] **Phase 0 — Identity, Technical Manual & Schema UI:** Brand mark (`L/I Aperture Monogram`), bilingual (`EN`/`ES`) light/dark interactive manual (`TM-LFI-001`), explicit Phase 0 synthetic markers, and 4-axis taxonomy specification.
-- [x] **Phase 1 — Core Stdlib Infrastructure:** Lightweight loopback-only Ollama mock (`S1`/`S2`/`S3`), deterministic synthetic canary repository generator & integrity verifier, forensic JSON evidence schema + SHA-256 manifest sealing, surgical 4-axis classifier, and `16/16` offline `unittest` suite (`STDLIB_AUDIT: CLEAN`).
-- [x] **Phase 2 — Containerized Instrumentation:** Hardened non-root Docker sandbox (`docker/Dockerfile`, `docker/docker-compose.yml`), argv-only `build_docker_run_command()`, SHA-256 hash-chained `trace.jsonl` writer/verifier, end-to-end `S1`–`S3` harness (`execute_audit_run()`), and `22/22` offline `unittest` suite (`STDLIB_AUDIT: CLEAN`, `DANGEROUS_CALLS: CLEAN`). *(Live Docker container execution pending on a Docker-enabled host such as Fedora / Docker Desktop.)*
-- [ ] **Phase 3 — Corpus Curation:** Documented selection of `30–40` open-source AI developer tools with archived verbatim privacy claims.
-- [ ] **Phase 4 — Controlled Execution & Responsible Disclosure:** Full `S1`–`S3` audit runs, manual verification of candidate findings, and private maintainer notification for any serious leak prior to publication.
-- [ ] **Phase 5 — Archival Release & Manuscript:** Verified literature review (Crossref REST API), reproducible dataset deposit (Zenodo DOI), and journal submission (target baseline: solid Q3 / reachable Q2, pending SJR/JCR verification).
+If `docs_checked` or `payload_inspected` is missing, `classify_event()` returns **`unclassified_review`** with explicit `missing_evidence` markers rather than risking false positives.
 
 ---
 
-## 6. Repository Structure
+## 7. Corpus Selection Protocol (Phase 3)
+
+Full protocol: [docs/SELECTION_PROTOCOL.md](./docs/SELECTION_PROTOCOL.md) · Empty honest template: [data/corpus/corpus_template.json](./data/corpus/corpus_template.json) · Validator: [src/lfi_core/corpus.py](./src/lfi_core/corpus.py).
+
+- **Target sample:** `30–40` open-source AI developer tools stratified across `cli` (`8–12`), `editor_extension` (`8–10`), `mcp` (`7–9`), and `self_hosted` (`7–9`).
+- **Mandatory inclusion gates (`IC-1..IC-5`):** OSI open-source license, explicit local/privacy/offline claim, pinned commit SHA + verbatim quote + UTC capture, mock-compatible local endpoint, and zero ethical/ToS barriers.
+- **Anti-placeholder enforcement:** `validate_corpus_entry()` rejects HTTP URLs, non-allowlisted repo hosts, `DEMO_*` commits, `example.org` URLs, `[placeholder]`/`TODO`/`TBD` text, duplicate `tool_id`, and duplicate `repo_url`.
+
+---
+
+## 8. Repository Structure
 
 ```text
 The-Local-First-Illusion/
@@ -137,47 +180,65 @@ The-Local-First-Illusion/
 │   │   └── lfi-favicon.svg
 │   └── preview/
 │       └── tm-lfi-001-preview.png      # README interface preview
+├── data/
+│   └── corpus/
+│       └── corpus_template.json        # Honest pending_curation corpus template
 ├── docker/
 │   ├── Dockerfile                      # Hardened non-root sandbox image (UID 10001)
 │   └── docker-compose.yml              # read_only, cap_drop ALL, no-new-privileges, internal net
+├── docs/
+│   └── SELECTION_PROTOCOL.md           # IC-1..IC-5 / EC-1..EC-5 selection & archiving protocol
 ├── src/
-│   └── lfi_core/                       # Python 3.10+ stdlib-only core
+│   └── lfi_core/                       # Python 3.10+ stdlib-only core (v0.3.0)
 │       ├── __init__.py
-│       ├── canary.py                   # Synthetic canary repo generator & verifier
+│       ├── canary.py                   # Deterministic synthetic canary repo generator & verifier
 │       ├── classifier.py               # Surgical 4-axis rule-based classifier
-│       ├── ollama_mock.py              # Loopback-only Ollama mock (S1/S2/S3)
+│       ├── corpus.py                   # Corpus validator, stratification summary & SHA-256 sealer
+│       ├── ollama_mock.py              # Loopback-only Ollama mock (S1/S2/S3, 1 MiB cap)
 │       ├── sandbox.py                  # Hardened Docker argv builder & S1-S3 harness
 │       ├── schema.py                   # Evidence validator & SHA-256 manifest seal
 │       └── trace_log.py                # SHA-256 hash-chained JSONL trace writer/verifier
 ├── tests/
 │   ├── __init__.py
-│   ├── test_phase1.py                  # Phase 1 offline unittest suite (16 tests)
-│   └── test_phase2.py                  # Phase 2 offline unittest suite (6 tests)
+│   ├── test_phase1.py                  # 16 tests: canary, mock, schema, classifier
+│   ├── test_phase2.py                  # 6 tests: hash chain, Docker hardening, E2E harness
+│   └── test_phase3.py                  # 5 tests: corpus gates, stratification, sealing
 ├── .gitignore
 └── README.md
 ```
 
-### Run Offline Verification (Phases 1 & 2)
+---
+
+## 9. Verification, Security Audit & Test Matrix
+
+Run the full offline verification suite on Windows (`py`) or Linux (`python3`):
 
 ```powershell
 py -m unittest discover -s tests -v
 ```
 
----
-
-## 7. Ethics & Responsible Disclosure
-
-- **Open-source only:** Audits are strictly limited to open-source software executed inside an isolated, researcher-owned sandbox.
-- **Synthetic data exclusively:** Canary repositories contain zero real credentials, tokens, keys, or personal data.
-- **No boundary evasion:** This research does **not** bypass TLS pinning, defeat access controls, or violate Terms of Service of closed-source proprietary products.
-- **Responsible disclosure:** If a severe, reproducible privacy leak or silent remote fallback is confirmed during Phase 4, maintainers will be notified privately prior to public release.
-- **Evidence integrity:** No fabricated metrics, citations, DOIs, quartiles, or acceptance rates. Academic references are verified against the Crossref REST API prior to manuscript drafting.
+| Verification Check | Result | Notes |
+| :--- | :---: | :--- |
+| **Offline `unittest` suite** | **`27 / 27 OK`** | Phase 1 (`16`), Phase 2 (`6`), Phase 3 (`5`) — Python 3.12.10 |
+| **Third-party dependency audit** | **`STDLIB_AUDIT: CLEAN`** | Zero external Python packages in `src/lfi_core/` |
+| **Dangerous call AST scan** | **`DANGEROUS_CALLS: CLEAN`** | Zero `eval`/`exec`; zero `shell=True` |
+| **Real regression caught by tests** | **Fixed** | `classifier.py`: replaced `lstrip("./")` (which stripped the leading dot from `.env.canary`) with `removeprefix("./")` |
+| **Live Docker execution** | **Pending** | Docker CLI not installed on the current Windows host; static audits pass, live runs planned on Fedora / Docker Desktop |
 
 ---
 
-## 8. Sibling Open-Research Line
+## 10. Roadmap
 
-*The Local-First Illusion* belongs to a broader series of reproducible, open-science software audits by the same author:
+- [x] **Phase 0 — Identity, Technical Manual & Schema UI:** Official `[L!]` monogram, bilingual (`EN`/`ES`) light/dark manual (`TM-LFI-001`), synthetic schema warnings, and 4-axis taxonomy spec.
+- [x] **Phase 1 — Core Stdlib Infrastructure:** Loopback Ollama mock, canary generator/verifier, evidence schema + SHA-256 sealing, 4-axis classifier (`16/16` tests).
+- [x] **Phase 2 — Containerized Instrumentation:** Hardened Docker specs, hash-chained `trace.jsonl`, argv-only builder, E2E `S1`–`S3` harness (`22/22` tests).
+- [x] **Phase 3 — Corpus Curation Protocol & Validator:** `IC-1..IC-5` / `EC-1..EC-5` protocol, anti-placeholder validator, stratification analyzer, honest template (`27/27` tests). *(Actual curation of 30–40 verified OSS tools pending prior to Phase 4.)*
+- [ ] **Phase 4 — Controlled Execution & Responsible Disclosure:** Live Docker `S1`–`S3` runs, manual triage, real results published to `index.html`, private maintainer disclosure prior to release.
+- [ ] **Phase 5 — Archival Release & Manuscript:** Crossref-verified literature review, Zenodo DOI deposit, and peer-reviewed journal submission.
+
+---
+
+## 11. Sibling Open-Research Line
 
 - **Colophon** — https://github.com/Leonel59/Colophon (`DOI: 10.5281/zenodo.25779774`, submitted to JLSC)
 - **Astrolabe** — https://github.com/Leonel59/Astrolabe (`DOI: 10.5281/zenodo.25474533`, submitted to Scientometrics)
@@ -185,7 +246,7 @@ py -m unittest discover -s tests -v
 
 ---
 
-## 9. Author & Transparency
+## 12. Author & AI Transparency Disclosure
 
 - **Author:** Luis Leonel Mejía Romero — ORCID [`0009-0002-4199-7460`](https://orcid.org/0009-0002-4199-7460)
-- **AI Assistance Disclosure:** Generative AI tooling was used to assist with visual prototyping, documentation drafting, and code structuring under direct human supervision. All experimental designs, ethical boundaries, evidence claims, and future empirical measurements remain the sole responsibility of the author.
+- **AI Assistance Disclosure:** Generative AI tooling assisted with visual prototyping, documentation drafting, and code structuring under direct human supervision. All experimental designs, ethical constraints, corpus inclusions, and future empirical claims remain the sole responsibility of the author.
