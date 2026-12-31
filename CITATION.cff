@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "The Local-First Illusion: An Empirical Audit of Privacy Claims, Network Egress, and Fallback Behavior in Self-Hosted AI Developer Tools"
+message: "If you use this audit protocol, harness, or documentation, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Mejía Romero"
+    given-names: "Luis Leonel"
+    orcid: "https://orcid.org/0009-0002-4199-7460"
+repository-code: "https://github.com/Leonel59/The-Local-First-Illusion"
+license: MIT
+keywords:
+  - cybersecurity
+  - privacy-audit
+  - local-first
+  - self-hosted-ai
+  - network-egress
+  - canary-tokens
+  - reproducible-research
