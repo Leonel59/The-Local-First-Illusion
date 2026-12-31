@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LFI-001 — Logo Identity Sheet | The Local-First Illusion</title>
+  <style>
+    :root {
+      --bg: #07090b;
+      --glass: rgba(13, 16, 20, 0.72);
+      --line: rgba(235, 232, 224, 0.11);
+      --line-soft: rgba(235, 232, 224, 0.06);
+      --line-strong: rgba(235, 232, 224, 0.24);
+      --ink: #ebe8e0;
+      --ink-dim: #9aa1a8;
+      --ink-mute: #616870;
+      --paper: #f2efe8;
+      --paper-ink: #0f1215;
+      --scope: #6ce09d;
+      --amber: #e2b462;
+      --vermilion: #df695f;
+      --mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Code", ui-monospace, Menlo, Consolas, monospace;
+      --sans: "Inter", "Neue Haas Grotesk Text Pro", "Helvetica Neue", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background-color: var(--bg);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(880px 520px at 84% -4%, rgba(108, 224, 157, 0.07), transparent 62%),
+        radial-gradient(720px 460px at 8% 22%, rgba(226, 180, 98, 0.045), transparent 64%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(235, 232, 224, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(235, 232, 224, 0.02) 1px, transparent 1px);
+      background-size: 72px 72px;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 22px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0 14px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-dim);
+    }
+
+    .topbar .links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-link {
+      color: var(--ink-dim);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.02);
+    }
+    .btn-link:hover { color: var(--ink); border-color: var(--line-strong); }
+
+    header {
+      padding: 28px 0 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-mute);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 3.6vw, 3rem);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      margin-bottom: 10px;
+    }
+    h1 span { color: var(--scope); font-weight: 400; }
+
+    .lead {
+      max-width: 680px;
+      color: var(--ink-dim);
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(370px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .card::before, .card::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      pointer-events: none;
+      border-color: rgba(235, 232, 224, 0.3);
+      border-style: solid;
+    }
+    .card::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+    .card::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card-head .idx { color: var(--ink-mute); }
+    .card-head .name { color: var(--ink); }
+
+    .stage-row {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      border-bottom: 1px solid var(--line-soft);
+      min-height: 196px;
+    }
+
+    .dark-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px 18px;
+      border-right: 1px solid var(--line-soft);
+    }
+
+    .lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .light-stage {
+      background: var(--paper);
+      color: var(--paper-ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 18px;
+    }
+
+    .paper-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(15, 18, 21, 0.55);
+    }
+
+    .scale-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(15, 18, 21, 0.12);
+    }
+
+    .card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .rationale {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-dim);
+      flex: 1;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-soft);
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-mute);
+    }
+
+    .copy-btn {
+      appearance: none;
+      background: rgba(235, 232, 224, 0.05);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 5px 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .copy-btn:hover { border-color: var(--scope); background: rgba(108, 224, 157, 0.1); }
+
+    footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-mute);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+      .stage-row { grid-template-columns: 1fr; }
+      .dark-stage { border-right: none; border-bottom: 1px solid var(--line-soft); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span>LFI-001 · Brand Mark Specimens (06 Concepts)</span>
+      <div class="links">
+        <a class="btn-link" href="./local-first-instrument.html">← Instrument</a>
+        <a class="btn-link" href="./index.html">Archive</a>
+      </div>
+    </div>
+
+    <header>
+      <div class="kicker">Visual Identity · Built for 16px Favicons, GitHub, Zenodo &amp; PDF Papers</div>
+      <h1>Logo Prototypes for <span>The Local-First Illusion</span></h1>
+      <p class="lead">
+        Seis marcas geométricas originales — cero candados genéricos, cero escudos de plantilla, cero chispas de IA. Cada una traduce visualmente la tesis central del proyecto: un límite local aparentemente cerrado (<code>127.0.0.1</code>) que puede filtrar, reflejar o escapar hacia afuera.
+      </p>
+    </header>
+
+    <section class="grid" id="logo-grid"></section>
+
+    <footer>
+      <span>Cada marca incluye vista oscura (web / app), vista papel claro (PDF académico) y prueba de escala 32px / 16px.</span>
+      <span>Luis Leonel Mejía Romero · ORCID 0009-0002-4199-7460</span>
+    </footer>
+  </div>
+
+  <script>
+    const LOGOS = [
+      {
+        id: "01",
+        name: "Breached Loop",
+        tag: "RECOMMENDED · ICONIC",
+        rationale: "Un anillo cerrado que simboliza el loopback local (127.0.0.1), interrumpido por una fuga limpia en diagonal. Resume todo el paper en una sola forma y sigue siendo nítido a 16×16.",
+        dark: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M47 17 A21 21 0 1 0 53 32" stroke="#ebe8e0" stroke-width="5" stroke-linecap="square"/>
+          <circle cx="32" cy="32" r="5" fill="#ebe8e0"/>
+          <path d="M36 28 L55 9" stroke="#6ce09d" stroke-width="4" stroke-linecap="square"/>
+          <path d="M45 9 H55 V19" stroke="#6ce09d" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter"/>
+        </svg>`,
+        light: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M47 17 A21 21 0 1 0 53 32" stroke="#0f1215" stroke-width="5" stroke-linecap="square"/>
+          <circle cx="32" cy="32" r="5" fill="#0f1215"/>
+          <path d="M36 28 L55 9" stroke="#0f1215" stroke-width="4" stroke-linecap="square"/>
+          <path d="M45 9 H55 V19" stroke="#0f1215" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter"/>
+        </svg>`
+      },
+      {
+        id: "02",
+        name: "Phantom Mirror",
+        tag: "EDITORIAL · SWISS",
+        rationale: "Dos marcos superpuestos: el interior sólido representa la promesa «local-first» y el fantasma desplazado representa la capa remota oculta (la ilusión). Muy elegante en portadas de paper.",
+        dark: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="10" width="34" height="34" stroke="#6ce09d" stroke-width="2.6" stroke-dasharray="5 4"/>
+          <rect x="10" y="20" width="34" height="34" stroke="#ebe8e0" stroke-width="4.5"/>
+          <rect x="22" y="32" width="10" height="10" fill="#ebe8e0"/>
+        </svg>`,
+        light: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="10" width="34" height="34" stroke="#0f1215" stroke-width="2.4" stroke-dasharray="5 4" opacity="0.5"/>
+          <rect x="10" y="20" width="34" height="34" stroke="#0f1215" stroke-width="4.5"/>
+          <rect x="22" y="32" width="10" height="10" fill="#0f1215"/>
+        </svg>`
+      },
+      {
+        id: "03",
+        name: "L/I Aperture Monogram",
+        tag: "MONOGRAM · LAB STAMP",
+        rationale: "Monograma arquitectónico L + I (Local / Illusion) enmarcado en corchetes de osciloscopio. Funciona como sello tipográfico estilo Bell Labs o Braun en repositorios y READMEs.",
+        dark: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 10 H8 V54 H16" stroke="#9aa1a8" stroke-width="3" stroke-linecap="square"/>
+          <path d="M48 10 H56 V54 H48" stroke="#9aa1a8" stroke-width="3" stroke-linecap="square"/>
+          <path d="M21 16 V46 H35" stroke="#ebe8e0" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M42 16 V34" stroke="#ebe8e0" stroke-width="5.2" stroke-linecap="square"/>
+          <rect x="39.4" y="40.8" width="5.2" height="5.2" fill="#e2b462"/>
+        </svg>`,
+        light: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 10 H8 V54 H16" stroke="#0f1215" stroke-width="3" stroke-linecap="square" opacity="0.45"/>
+          <path d="M48 10 H56 V54 H48" stroke="#0f1215" stroke-width="3" stroke-linecap="square" opacity="0.45"/>
+          <path d="M21 16 V46 H35" stroke="#0f1215" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M42 16 V34" stroke="#0f1215" stroke-width="5.2" stroke-linecap="square"/>
+          <rect x="39.4" y="40.8" width="5.2" height="5.2" fill="#0f1215"/>
+        </svg>`
+      },
+      {
+        id: "04",
+        name: "Egress Pulse",
+        tag: "HARDWARE · TELEMETRY",
+        rationale: "Línea base silenciosa interrumpida por un único pulso cuadrado de salida. Evoca directamente la auditoría de red y el instrumento LFI-001.",
+        dark: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="7" y="13" width="50" height="38" stroke="#616870" stroke-width="2.2"/>
+          <path d="M7 38 H22 V20 H34 V44 H42 V38 H57" stroke="#6ce09d" stroke-width="4" stroke-linejoin="miter" stroke-linecap="square"/>
+          <circle cx="28" cy="20" r="2.2" fill="#ebe8e0"/>
+        </svg>`,
+        light: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="7" y="13" width="50" height="38" stroke="#0f1215" stroke-width="2.2" opacity="0.35"/>
+          <path d="M7 38 H22 V20 H34 V44 H42 V38 H57" stroke="#0f1215" stroke-width="4" stroke-linejoin="miter" stroke-linecap="square"/>
+        </svg>`
+      },
+      {
+        id: "05",
+        name: "Faraday Breach",
+        tag: "RETICLE · FORENSIC",
+        rationale: "Una mira/retícula de sandbox con perímetro punteado y un punto central cuya señal roja logra cruzar la frontera. Lee inmediatamente como «containment audit».",
+        dark: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="21" stroke="#ebe8e0" stroke-width="3" stroke-dasharray="8 6"/>
+          <line x1="32" y1="6" x2="32" y2="16" stroke="#616870" stroke-width="2.5"/>
+          <line x1="32" y1="48" x2="32" y2="58" stroke="#616870" stroke-width="2.5"/>
+          <line x1="6" y1="32" x2="16" y2="32" stroke="#616870" stroke-width="2.5"/>
+          <circle cx="32" cy="32" r="6" fill="#ebe8e0"/>
+          <line x1="38" y1="32" x2="58" y2="32" stroke="#df695f" stroke-width="4" stroke-linecap="square"/>
+          <circle cx="58" cy="32" r="3.2" fill="#df695f"/>
+        </svg>`,
+        light: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="21" stroke="#0f1215" stroke-width="3" stroke-dasharray="8 6"/>
+          <line x1="32" y1="6" x2="32" y2="16" stroke="#0f1215" stroke-width="2.4" opacity="0.4"/>
+          <line x1="32" y1="48" x2="32" y2="58" stroke="#0f1215" stroke-width="2.4" opacity="0.4"/>
+          <line x1="6" y1="32" x2="16" y2="32" stroke="#0f1215" stroke-width="2.4" opacity="0.4"/>
+          <circle cx="32" cy="32" r="6" fill="#0f1215"/>
+          <line x1="38" y1="32" x2="58" y2="32" stroke="#0f1215" stroke-width="4" stroke-linecap="square"/>
+          <circle cx="58" cy="32" r="3.2" fill="#0f1215"/>
+        </svg>`
+      },
+      {
+        id: "06",
+        name: "Refraction Gate",
+        tag: "MINIMAL · GLASS",
+        rationale: "Tres planos geométricos que evocan refracción en cristal: la afirmación de privacidad entra limpia y se desdobla al pasar por el sandbox.",
+        dark: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,8 52,22 32,36 12,22" fill="rgba(235,232,224,0.92)"/>
+          <polygon points="12,30 32,44 32,56 12,42" fill="rgba(108,224,157,0.82)"/>
+          <polygon points="52,30 32,44 32,56 52,42" fill="rgba(235,232,224,0.22)" stroke="#ebe8e0" stroke-width="1.6"/>
+        </svg>`,
+        light: `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,8 52,22 32,36 12,22" fill="#0f1215"/>
+          <polygon points="12,30 32,44 32,56 12,42" fill="#0f1215" fill-opacity="0.58"/>
+          <polygon points="52,30 32,44 32,56 52,42" fill="#0f1215" fill-opacity="0.16" stroke="#0f1215" stroke-width="1.6"/>
+        </svg>`
+      }
+    ];
+
+    function scaledSvg(svg, px) {
+      return svg.replace('width="64" height="64"', `width="${px}" height="${px}"`);
+    }
+
+    const grid = document.getElementById("logo-grid");
+    grid.innerHTML = LOGOS.map((l, idx) => `
+      <article class="card">
+        <div class="card-head">
+          <span class="name"><span class="idx">${l.id}</span> &nbsp;${l.name}</span>
+          <span style="color:var(--ink-mute)">${l.tag}</span>
+        </div>
+        <div class="stage-row">
+          <div class="dark-stage">
+            ${l.dark}
+            <div class="lockup">${scaledSvg(l.dark, 18)}<span>Local-First Illusion</span></div>
+          </div>
+          <div class="light-stage">
+            ${scaledSvg(l.light, 44)}
+            <div class="paper-label">Paper / PDF</div>
+            <div class="scale-row" title="32px and 16px favicon test">
+              ${scaledSvg(l.light, 28)}
+              ${scaledSvg(l.light, 16)}
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="rationale">${l.rationale}</p>
+          <div class="card-foot">
+            <span>SVG vector · 64×64 viewBox</span>
+            <button class="copy-btn" data-idx="${idx}">Copy SVG</button>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    grid.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const l = LOGOS[+btn.dataset.idx];
+        try {
+          await navigator.clipboard.writeText(l.dark);
+          const orig = btn.textContent;
+          btn.textContent = "Copied ✓";
+          setTimeout(() => btn.textContent = orig, 1400);
+        } catch {
+          btn.textContent = "Select manually";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

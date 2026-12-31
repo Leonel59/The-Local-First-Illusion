@@ -1,0 +1,8 @@
+<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Local-First Illusion — L/I Aperture Monogram">
+  <title>The Local-First Illusion</title>
+  <path d="M16 10 H8 V54 H16" stroke="currentColor" stroke-width="3" stroke-linecap="square" opacity="0.5"/>
+  <path d="M48 10 H56 V54 H48" stroke="currentColor" stroke-width="3" stroke-linecap="square" opacity="0.5"/>
+  <path d="M21 16 V46 H35" stroke="currentColor" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M42 16 V34" stroke="currentColor" stroke-width="5.2" stroke-linecap="square"/>
+  <rect x="39.4" y="40.8" width="5.2" height="5.2" fill="currentColor"/>
+</svg>

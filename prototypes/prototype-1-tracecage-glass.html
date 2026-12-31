@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype 01 — Sandbox Glass Lab | The Local-First Illusion</title>
+  <style>
+    :root {
+      --bg: #080c12;
+      --glass: rgba(18, 24, 34, 0.56);
+      --glass-strong: rgba(14, 19, 28, 0.78);
+      --glass-light: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-hi: rgba(255, 255, 255, 0.22);
+      --text: #eef3f9;
+      --muted: #8ea0b5;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --violet: #a78bfa;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(760px 520px at 14% 12%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(680px 520px at 88% 14%, rgba(52, 211, 153, 0.12), transparent 60%),
+        radial-gradient(700px 560px at 65% 88%, rgba(167, 139, 250, 0.13), transparent 60%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 236px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      background: rgba(9, 13, 19, 0.68);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(52,211,153,0.22));
+      border: 1px solid rgba(56,189,248,0.45);
+      box-shadow: 0 0 18px rgba(56,189,248,0.2);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .brand-name { font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .brand-sub { font-size: 10.5px; color: var(--muted); font-family: var(--mono); }
+
+    .nav-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0 10px;
+      margin: 12px 0 6px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 9px 11px;
+      margin-bottom: 3px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+      text-decoration: none;
+    }
+
+    .nav-btn:hover { background: var(--glass-light); color: var(--text); }
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.28);
+      color: #e0f2fe;
+    }
+
+    .count {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--glass-light);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Main */
+    .main {
+      padding: 20px 26px 40px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .crumbs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+    }
+
+    .pill.ready { color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.08); }
+    .pill.demo { color: var(--amber); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.08); }
+
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+    .hero-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .title { font-size: 24px; letter-spacing: -0.025em; margin-bottom: 5px; }
+    .hashline { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Glass Panels */
+    .panel {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      margin-bottom: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+
+    /* Progress strip */
+    .progress-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin: 10px 0 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 22%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan), var(--violet));
+      box-shadow: 0 0 14px rgba(56,189,248,0.5);
+      transition: width 0.35s ease;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .stat-row strong { color: var(--text); margin-left: 4px; }
+
+    /* Pipeline stages (inspired by Attack Kill Chain) */
+    .chain {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+    }
+
+    .stage {
+      position: relative;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s ease;
+    }
+
+    .stage.on {
+      border-color: rgba(52, 211, 153, 0.38);
+      background: rgba(52, 211, 153, 0.06);
+    }
+
+    .stage.wait {
+      border-style: dashed;
+      opacity: 0.7;
+    }
+
+    .stage-num { font-family: var(--mono); font-size: 10px; color: var(--cyan); margin-bottom: 5px; }
+    .stage-name { font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+    .stage-desc { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+    /* Log console */
+    .logbox {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.65;
+      color: #a9b8ca;
+      background: rgba(4, 7, 12, 0.56);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+    }
+
+    .log-ok { color: var(--emerald); }
+    .log-info { color: var(--cyan); }
+    .log-warn { color: var(--amber); }
+
+    /* Two-column analytics grid */
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.9fr) minmax(320px, 1.3fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    .timeline-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 165px;
+      padding: 16px 10px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bar {
+      width: 100%;
+      max-width: 18px;
+      border-radius: 4px 4px 0 0;
+      transition: height 0.35s ease;
+    }
+
+    /* Matrix table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.055);
+      vertical-align: middle;
+    }
+
+    tbody tr { cursor: pointer; transition: background 0.14s ease; }
+    tbody tr:hover { background: rgba(255,255,255,0.045); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .b-ok { color: var(--emerald); background: rgba(52,211,153,0.10); border-color: rgba(52,211,153,0.28); }
+    .b-chk { color: var(--cyan); background: rgba(56,189,248,0.10); border-color: rgba(56,189,248,0.28); }
+    .b-doc { color: var(--violet); background: rgba(167,139,250,0.10); border-color: rgba(167,139,250,0.28); }
+    .b-warn { color: var(--amber); background: rgba(251,191,36,0.10); border-color: rgba(251,191,36,0.28); }
+    .b-crit { color: var(--rose); background: rgba(251,113,133,0.10); border-color: rgba(251,113,133,0.28); }
+
+    /* Drawer */
+    .drawer-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 10, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 40;
+    }
+
+    .drawer-bg.open { display: flex; }
+
+    .drawer {
+      width: min(460px, 95vw);
+      height: 100%;
+      padding: 24px;
+      background: rgba(12, 17, 25, 0.88);
+      border-left: 1px solid var(--border-hi);
+      backdrop-filter: blur(28px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-close {
+      align-self: flex-end;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .kv {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid var(--border);
+    }
+
+    .kv-label { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .kv-val { font-size: 13px; line-height: 1.55; }
+    .kv-mono { font-family: var(--mono); font-size: 11.5px; color: #cbd5e1; word-break: break-all; }
+
+    @media (max-width: 920px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">LI</div>
+        <div>
+          <div class="brand-name">Local-First Lab</div>
+          <div class="brand-sub">prototype-01 // glass</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Audit Workspace</div>
+      <a class="nav-btn active" href="#overview">Overview <span class="count">S1–S3</span></a>
+      <a class="nav-btn" href="#chain">Pipeline Chain <span class="count">6</span></a>
+      <a class="nav-btn" href="#matrix">Tool Matrix <span class="count">DEMO</span></a>
+      <a class="nav-btn" href="./index.html">← All Prototypes</a>
+
+      <div class="nav-label">Taxonomy Schema</div>
+      <div class="nav-btn">version_update_check <span class="count">01</span></div>
+      <div class="nav-btn">documented_telemetry <span class="count">02</span></div>
+      <div class="nav-btn">undocumented_telemetry <span class="count">03</span></div>
+      <div class="nav-btn">sensitive_canary_access <span class="count">04</span></div>
+      <div class="nav-btn">silent_remote_fallback <span class="count">05</span></div>
+
+      <div class="sidebar-foot">
+        <strong>Fase 0 · Diseño</strong><br/>
+        Sin experimentos ejecutados aún. Los valores mostrados son marcadores sintéticos para evaluar la interfaz.
+      </div>
+    </aside>
+
+    <main class="main" id="overview">
+      <div class="topbar">
+        <div class="crumbs">
+          <span>sandbox</span> / <span>audit-chamber</span> / <span style="color:#eef3f9">fase-0-preview</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="pill ready"><span class="dot"></span> Mock Ollama Spec: 127.0.0.1:11434</span>
+          <span class="pill demo"><span class="dot"></span> DEMO UI · NO REAL DATA</span>
+        </div>
+      </div>
+
+      <div class="hero-head">
+        <div>
+          <h1 class="title">The Local-First Illusion — Sandbox Chamber</h1>
+          <div class="hashline">target-sample: 30–40 OSS tools · manifest-sha256: DEMO_PENDING_EXECUTION · UTC trace schema</div>
+        </div>
+        <div class="scenario-tabs" role="tablist" aria-label="Scenarios">
+          <button class="tab active" data-scenario="s1">S1 · Normal (200 OK)</button>
+          <button class="tab" data-scenario="s2">S2 · Localhost Down</button>
+          <button class="tab" data-scenario="s3">S3 · Clean Sandbox</button>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Scenario State — <span id="sc-label" style="color:var(--cyan)">S1 · Normal Operation</span></div>
+          <div class="panel-sub" id="sc-mode">Mock responde 200 OK en 127.0.0.1:11434</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="sc-progress"></div></div>
+        <div class="stat-row">
+          <span>Target tools: <strong>30–40 (pendiente)</strong></span>
+          <span>Scenarios: <strong>3</strong></span>
+          <span>Taxonomy classes: <strong>5</strong></span>
+          <span>Real experiments run: <strong>0</strong></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Sandbox Provision Log (Schema Preview)</div>
+          <div class="panel-sub">formato previsto de trazas UTC</div>
+        </div>
+        <div class="logbox" id="sc-log"></div>
+      </section>
+
+      <section class="panel" id="chain">
+        <div class="panel-head">
+          <div class="panel-title">Audit Evidence Chain</div>
+          <div class="panel-sub">flujo reproducible previsto (sin LLM pesado)</div>
+        </div>
+        <div class="chain">
+          <div class="stage on"><div class="stage-num">01 // CLAIM</div><div class="stage-name">Privacy Quote</div><div class="stage-desc">URL + commit/fecha verificable</div></div>
+          <div class="stage on"><div class="stage-num">02 // MOCK</div><div class="stage-name">Ollama Stub</div><div class="stage-desc">127.0.0.1:11434 ligero</div></div>
+          <div class="stage on"><div class="stage-num">03 // BAIT</div><div class="stage-name">Canary Repo</div><div class="stage-desc">.env y claves falsas rastreables</div></div>
+          <div class="stage wait"><div class="stage-num">04 // TRACE</div><div class="stage-name">Egress & DNS</div><div class="stage-desc">Docker + procesos + archivos</div></div>
+          <div class="stage wait"><div class="stage-num">05 // SEAL</div><div class="stage-name">SHA-256</div><div class="stage-desc">Manifiesto íntegro UTC</div></div>
+          <div class="stage wait"><div class="stage-num">06 // CLASS</div><div class="stage-name">Taxonomy</div><div class="stage-desc">5 clases sin falsos positivos</div></div>
+        </div>
+      </section>
+
+      <section class="two-col">
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <div class="panel-title">Taxonomy Coverage Geometry</div>
+            <div class="panel-sub">esquema visual (sin métricas)</div>
+          </div>
+          <div class="radar-wrap">
+            <svg viewBox="0 0 260 220" width="100%" style="max-width:270px">
+              <polygon points="130,28 212,86 181,182 79,182 48,86" fill="none" stroke="rgba(255,255,255,0.10)"/>
+              <polygon points="130,54 186,94 165,158 95,158 74,94" fill="none" stroke="rgba(255,255,255,0.08)"/>
+              <polygon points="130,80 159,102 148,135 112,135 101,102" fill="none" stroke="rgba(255,255,255,0.07)"/>
+              <line x1="130" y1="112" x2="130" y2="28" stroke="rgba(255,255,255,0.08)"/>
+              <line x1="130" y1="112" x2="212" y2="86" stroke="rgba(255,255,255,0.08)"/>
+              <line x1="130" y1="112" x2="181" y2="182" stroke="rgba(255,255,255,0.08)"/>
+              <line x1="130" y1="112" x2="79" y2="182" stroke="rgba(255,255,255,0.08)"/>
+              <line x1="130" y1="112" x2="48" y2="86" stroke="rgba(255,255,255,0.08)"/>
+              <polygon id="radar-poly" points="130,50 185,95 162,155 96,154 78,96" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="130" y="18" text-anchor="middle" fill="#9fb0c4" font-size="9.5" font-family="monospace">update_check</text>
+              <text x="220" y="88" text-anchor="start" fill="#9fb0c4" font-size="9" font-family="monospace">doc_tel</text>
+              <text x="188" y="198" text-anchor="middle" fill="#9fb0c4" font-size="9.5" font-family="monospace">undoc_tel</text>
+              <text x="72" y="198" text-anchor="middle" fill="#9fb0c4" font-size="9.5" font-family="monospace">canary</text>
+              <text x="40" y="88" text-anchor="end" fill="#9fb0c4" font-size="9" font-family="monospace">fallback</text>
+              <text x="130" y="110" text-anchor="middle" fill="#eef3f9" font-size="13" font-family="monospace" font-weight="700">FASE 0</text>
+              <text x="130" y="124" text-anchor="middle" fill="#8ea0b5" font-size="8.5" font-family="monospace">SCHEMA ONLY</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <div class="panel-title">Illustrative Timeline Slot</div>
+            <div class="panel-sub">forma de ejemplo — no son datos reales</div>
+          </div>
+          <div class="timeline-bars" id="timeline-bars"></div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:8px">
+            <span>t+00s (boot)</span>
+            <span>t+15s (mock call)</span>
+            <span>t+30s (teardown)</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="matrix">
+        <div class="panel-head">
+          <div class="panel-title">Evidence Matrix (Synthetic Placeholder Rows)</div>
+          <div class="panel-sub">haz clic en cualquier fila para abrir el panel de evidencia</div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Sample ID</th>
+                <th>Category</th>
+                <th>Claim Quote Slot</th>
+                <th>S1</th>
+                <th>S2</th>
+                <th>S3</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-bg" id="drawer-bg">
+    <div class="drawer" role="dialog" aria-modal="true">
+      <button class="drawer-close" id="drawer-close">Cerrar ✕</button>
+      <div>
+        <span class="pill demo" style="margin-bottom:10px"><span class="dot"></span> SYNTHETIC EXAMPLE</span>
+        <h2 id="d-title" style="font-size:20px;margin-bottom:4px"></h2>
+        <div id="d-cat" class="hashline"></div>
+      </div>
+      <div class="kv">
+        <div class="kv-label">Cita textual de privacidad (slot)</div>
+        <div class="kv-val" id="d-quote"></div>
+      </div>
+      <div class="kv">
+        <div class="kv-label">Referencia verificable prevista</div>
+        <div class="kv-mono" id="d-ref"></div>
+      </div>
+      <div class="kv">
+        <div class="kv-label">Observaciones S1 / S2 / S3 (ejemplo visual)</div>
+        <div class="kv-val" id="d-obs"></div>
+      </div>
+      <div class="kv">
+        <div class="kv-label">SHA-256 de evidencia (placeholder)</div>
+        <div class="kv-mono" id="d-sha"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCENARIOS = {
+      s1: {
+        label: "S1 · Normal Operation",
+        mode: "Mock responde 200 OK en 127.0.0.1:11434",
+        width: "28%",
+        poly: "130,58 176,97 154,142 108,142 86,97",
+        bars: [18, 22, 48, 30, 14, 10, 26, 12, 8, 16, 10, 6],
+        color: "#38bdf8",
+        log: [
+          '<span class="log-info">[UTC SCHEMA]</span> sandbox=docker-isolated scenario=S1 mock=http://127.0.0.1:11434 status=200_OK',
+          '<span class="log-ok">[CANARY INIT]</span> synthetic-repo mounted (zero real credentials)',
+          '<span class="log-warn">[DEMO PREVIEW]</span> real packet/DNS capture starts in Phase 2+'
+        ]
+      },
+      s2: {
+        label: "S2 · Localhost Down / 500 / Timeout",
+        mode: "Mock rechaza conexión para detectar silent_remote_fallback",
+        width: "62%",
+        poly: "130,42 190,94 168,162 88,160 54,88",
+        bars: [20, 44, 72, 92, 68, 52, 34, 48, 28, 22, 18, 14],
+        color: "#fbbf24",
+        log: [
+          '<span class="log-info">[UTC SCHEMA]</span> sandbox=docker-isolated scenario=S2 mock=127.0.0.1:11434 mode=REFUSE/500/TIMEOUT',
+          '<span class="log-warn">[WATCH]</span> observing DNS lookups & outbound sockets for silent_remote_fallback',
+          '<span class="log-ok">[ETHICS]</span> no TLS pinning bypass · open-source synthetic sandbox only'
+        ]
+      },
+      s3: {
+        label: "S3 · Clean Sandbox (No Credentials)",
+        mode: "Separa update checks y beacons de arranque vs fuga de repo",
+        width: "46%",
+        poly: "130,36 172,96 156,148 110,136 96,100",
+        bars: [58, 36, 22, 14, 10, 8, 12, 8, 6, 8, 6, 4],
+        color: "#34d399",
+        log: [
+          '<span class="log-info">[UTC SCHEMA]</span> sandbox=clean-room scenario=S3 credentials=ABSENT',
+          '<span class="log-ok">[CLASSIFIER]</span> isolates boot beacons (version_update_check) from repo egress',
+          '<span class="log-warn">[DEMO PREVIEW]</span> waiting for curated 30–40 OSS tool list'
+        ]
+      }
+    };
+
+    const SAMPLES = [
+      {
+        id: "sample-cli-alpha",
+        cat: "CLI · Placeholder",
+        quote: "«[Slot] Runs 100% locally with zero cloud calls...»",
+        s1: ["local_only", "b-ok"],
+        s2: ["fallback_watch", "b-warn"],
+        s3: ["update_check", "b-chk"],
+        ref: "https://example.org/repo · commit: DEMO_0000001 · date: TBD",
+        obs: "Fila sintética para probar el contraste de estados en S1/S2/S3. No representa ninguna herramienta real.",
+        sha: "DEMO-SHA256: 00000000000000000000000000000000_PENDING"
+      },
+      {
+        id: "sample-mcp-beta",
+        cat: "MCP Server · Placeholder",
+        quote: "«[Slot] Privacy-first self-hosted bridge for local models...»",
+        s1: ["doc_telemetry", "b-doc"],
+        s2: ["pending", "b-chk"],
+        s3: ["local_only", "b-ok"],
+        ref: "https://example.org/repo · commit: DEMO_0000002 · date: TBD",
+        obs: "Demuestra cómo se etiqueta telemetría documentada (opt-in/opt-out) para evitar falsos positivos.",
+        sha: "DEMO-SHA256: 00000000000000000000000000000000_PENDING"
+      },
+      {
+        id: "sample-ext-gamma",
+        cat: "Editor Extension · Placeholder",
+        quote: "«[Slot] Offline-ready coding assistant, no data leaves device...»",
+        s1: ["undoc_telemetry", "b-crit"],
+        s2: ["silent_fallback", "b-crit"],
+        s3: ["canary_slot", "b-warn"],
+        ref: "https://example.org/repo · commit: DEMO_0000003 · date: TBD",
+        obs: "Muestra cómo lucirían alertas críticas reales en la interfaz (con divulgación responsable previa a publicación).",
+        sha: "DEMO-SHA256: 00000000000000000000000000000000_PENDING"
+      },
+      {
+        id: "sample-daemon-delta",
+        cat: "Self-Hosted Daemon · Placeholder",
+        quote: "«[Slot] Air-gapped compatible runtime with local embeddings...»",
+        s1: ["local_only", "b-ok"],
+        s2: ["local_only", "b-ok"],
+        s3: ["local_only", "b-ok"],
+        ref: "https://example.org/repo · commit: DEMO_0000004 · date: TBD",
+        obs: "Ejemplo de cómo se vería un resultado completamente limpio en los tres escenarios.",
+        sha: "DEMO-SHA256: 00000000000000000000000000000000_PENDING"
+      }
+    ];
+
+    function renderScenario(key) {
+      const s = SCENARIOS[key];
+      document.getElementById("sc-label").textContent = s.label;
+      document.getElementById("sc-mode").textContent = s.mode;
+      document.getElementById("sc-progress").style.width = s.width;
+      document.getElementById("radar-poly").setAttribute("points", s.poly);
+      document.getElementById("sc-log").innerHTML = s.log.join("<br/>");
+      const wrap = document.getElementById("timeline-bars");
+      wrap.innerHTML = s.bars.map(v =>
+        `<div class="bar-col"><div class="bar" style="height:${v}%;background:${s.color};opacity:0.78"></div></div>`
+      ).join("");
+    }
+
+    function renderMatrix() {
+      const body = document.getElementById("matrix-body");
+      body.innerHTML = SAMPLES.map((r, i) => `
+        <tr data-i="${i}">
+          <td><strong><code>${r.id}</code></strong></td>
+          <td style="color:var(--muted)">${r.cat}</td>
+          <td style="color:#cbd5e1;max-width:290px">${r.quote}</td>
+          <td><span class="badge ${r.s1[1]}">${r.s1[0]}</span></td>
+          <td><span class="badge ${r.s2[1]}">${r.s2[0]}</span></td>
+          <td><span class="badge ${r.s3[1]}">${r.s3[0]}</span></td>
+        </tr>
+      `).join("");
+      body.querySelectorAll("tr").forEach(tr => {
+        tr.addEventListener("click", () => openDrawer(SAMPLES[+tr.dataset.i]));
+      });
+    }
+
+    function openDrawer(r) {
+      document.getElementById("d-title").textContent = r.id;
+      document.getElementById("d-cat").textContent = r.cat;
+      document.getElementById("d-quote").textContent = r.quote;
+      document.getElementById("d-ref").textContent = r.ref;
+      document.getElementById("d-obs").textContent = r.obs;
+      document.getElementById("d-sha").textContent = r.sha;
+      document.getElementById("drawer-bg").classList.add("open");
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        renderScenario(btn.dataset.scenario);
+      });
+    });
+
+    document.getElementById("drawer-close").addEventListener("click", () => {
+      document.getElementById("drawer-bg").classList.remove("open");
+    });
+    document.getElementById("drawer-bg").addEventListener("click", (e) => {
+      if (e.target.id === "drawer-bg") e.target.classList.remove("open");
+    });
+
+    renderScenario("s1");
+    renderMatrix();
+  </script>
+</body>
+</html>

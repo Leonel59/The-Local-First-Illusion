@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LFI-001 — The Local-First Illusion · Forensic Audit Instrument</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand/lfi-favicon.svg" />
+  <style>
+    :root {
+      --bg: #07090b;
+      --bg-elev: #0c0f13;
+      --glass: rgba(13, 16, 20, 0.72);
+      --glass-strong: rgba(15, 19, 24, 0.86);
+      --glass-inset: rgba(5, 7, 9, 0.62);
+      --line: rgba(232, 230, 223, 0.11);
+      --line-soft: rgba(232, 230, 223, 0.06);
+      --line-strong: rgba(232, 230, 223, 0.24);
+      --ink: #ebe8e0;
+      --ink-dim: #9aa1a8;
+      --ink-mute: #616870;
+      --scope: #6ce09d;
+      --scope-dim: rgba(108, 224, 157, 0.14);
+      --amber: #e2b462;
+      --amber-dim: rgba(226, 180, 98, 0.13);
+      --vermilion: #df695f;
+      --vermilion-dim: rgba(223, 105, 95, 0.14);
+      --steel: #86b6d9;
+      --steel-dim: rgba(134, 182, 217, 0.13);
+      --chalk: #c9cdd4;
+      --mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Code", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      --sans: "Inter", "Neue Haas Grotesk Text Pro", "Helvetica Neue", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background-color: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background-image:
+        radial-gradient(920px 540px at 82% -6%, rgba(108, 224, 157, 0.075), transparent 62%),
+        radial-gradient(760px 480px at 10% 18%, rgba(134, 182, 217, 0.055), transparent 64%),
+        radial-gradient(720px 520px at 52% 108%, rgba(226, 180, 98, 0.045), transparent 65%);
+    }
+
+    /* Tactile archival grain + precision drafting grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(235, 232, 224, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(235, 232, 224, 0.022) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.28) 70%, rgba(0,0,0,0.5) 100%);
+    }
+
+    .frame-root {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 22px 44px;
+    }
+
+    /* Registration top bar */
+    .masthead-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0 14px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--ink-dim);
+      text-transform: uppercase;
+    }
+
+    .masthead-bar .left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-link {
+      color: var(--ink-dim);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.02);
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+    .nav-link:hover { color: var(--ink); border-color: var(--line-strong); }
+
+    .catalog-id {
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .phase-stamp {
+      color: var(--amber);
+      border: 1px solid rgba(226, 180, 98, 0.36);
+      background: var(--amber-dim);
+      padding: 4px 10px;
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+    }
+
+    /* Editorial Instrument Header */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.35fr) minmax(300px, 0.9fr);
+      gap: 28px;
+      padding: 26px 0 24px;
+      border-bottom: 1px solid var(--line);
+      align-items: end;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-mute);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.1vw, 3.65rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1.0;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--scope);
+      font-weight: 400;
+    }
+
+    .subtitle {
+      max-width: 640px;
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--ink-dim);
+      font-weight: 400;
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border: 1px solid var(--line);
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .meta-cell {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--line-soft);
+      border-right: 1px solid var(--line-soft);
+    }
+    .meta-cell:nth-child(2n) { border-right: none; }
+    .meta-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+    .meta-k {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--ink-mute);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .meta-v {
+      font-family: var(--mono);
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .meta-s {
+      font-size: 11px;
+      color: var(--ink-dim);
+      margin-top: 2px;
+    }
+
+    /* Scenario Selector Strip */
+    .bench-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 20px 0 18px;
+    }
+
+    .seg-group {
+      display: inline-grid;
+      grid-auto-flow: column;
+      border: 1px solid var(--line);
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+    }
+
+    .seg-btn {
+      position: relative;
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--line-soft);
+      background: transparent;
+      color: var(--ink-dim);
+      padding: 10px 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .seg-btn:last-child { border-right: none; }
+    .seg-btn:hover { background: rgba(255,255,255,0.03); color: var(--ink); }
+    .seg-btn.active {
+      background: rgba(235, 232, 224, 0.07);
+      color: var(--ink);
+    }
+    .seg-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2px;
+      background: var(--accent, var(--scope));
+    }
+
+    .seg-code { font-size: 12px; font-weight: 600; }
+    .seg-desc { font-size: 9.5px; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .filter-rack {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      color: var(--ink-dim);
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      backdrop-filter: blur(16px);
+      transition: all 0.14s ease;
+    }
+    .filter-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+    .filter-btn.active {
+      color: var(--ink);
+      border-color: var(--ink);
+      background: rgba(235, 232, 224, 0.10);
+    }
+
+    /* Glass Instrument Panel */
+    .panel {
+      position: relative;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 18px 44px rgba(0,0,0,0.34);
+    }
+
+    /* Tiny Swiss corner ticks */
+    .panel::before, .panel::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      pointer-events: none;
+      border-color: rgba(235, 232, 224, 0.34);
+      border-style: solid;
+    }
+    .panel::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+    .panel::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,0.015);
+    }
+
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-idx {
+      color: var(--ink-mute);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-note {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-mute);
+      letter-spacing: 0.04em;
+    }
+
+    /* Upper Telemetry Stage: Loop Schematic + Oscilloscope */
+    .upper-grid {
+      display: grid;
+      grid-template-columns: minmax(310px, 0.92fr) minmax(360px, 1.38fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .schematic-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chamber-caption {
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--ink-dim);
+      padding-top: 8px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .scope-body {
+      padding: 14px 16px 12px;
+      position: relative;
+    }
+
+    .scope-readout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scope-readout strong { color: var(--scope); font-weight: 500; }
+
+    #scope-svg {
+      display: block;
+      width: 100%;
+      height: 196px;
+      background: var(--glass-inset);
+      border: 1px solid var(--line-soft);
+      cursor: crosshair;
+    }
+
+    /* Main Forensic Bench: Ledger + Right Dossier */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: minmax(420px, 1.48fr) minmax(310px, 0.92fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,0.015);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line-soft);
+      color: var(--chalk);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    tbody tr:hover { background: rgba(235, 232, 224, 0.04); }
+    tbody tr.selected {
+      background: rgba(108, 224, 157, 0.075);
+      box-shadow: inset 2px 0 0 var(--scope);
+    }
+
+    .cls-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border: 1px solid transparent;
+    }
+    .cls-tag::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      background: currentColor;
+    }
+
+    .t-ok { color: var(--scope); background: var(--scope-dim); border-color: rgba(108,224,157,0.28); }
+    .t-chk { color: var(--steel); background: var(--steel-dim); border-color: rgba(134,182,217,0.28); }
+    .t-doc { color: #c4b5fd; background: rgba(196,181,253,0.10); border-color: rgba(196,181,253,0.25); }
+    .t-warn { color: var(--amber); background: var(--amber-dim); border-color: rgba(226,180,98,0.28); }
+    .t-crit { color: var(--vermilion); background: var(--vermilion-dim); border-color: rgba(223,105,95,0.30); }
+
+    .ledger-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      border-top: 1px solid var(--line-soft);
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-mute);
+    }
+
+    /* Right column stack */
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dossier-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .d-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .d-bin {
+      font-family: var(--mono);
+      font-size: 15px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .d-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-mute);
+      margin-top: 3px;
+    }
+
+    .d-field { display: flex; flex-direction: column; gap: 4px; }
+    .d-label {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+    }
+
+    .d-quote {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink);
+      padding-left: 11px;
+      border-left: 2px solid var(--line-strong);
+    }
+
+    .d-text {
+      font-size: 12.5px;
+      line-height: 1.52;
+      color: var(--ink-dim);
+    }
+
+    .d-hash {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--steel);
+      background: var(--glass-inset);
+      border: 1px solid var(--line-soft);
+      padding: 8px 10px;
+      word-break: break-all;
+    }
+
+    /* Canary watchlist */
+    .canary-table {
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .c-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .c-row:last-child { border-bottom: none; }
+    .c-state { font-size: 10px; color: var(--scope); letter-spacing: 0.05em; }
+
+    /* Taxonomy key strip */
+    .tax-strip {
+      margin-top: 14px;
+    }
+
+    .tax-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .tax-item {
+      padding: 13px 15px;
+      border-right: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .tax-item:last-child { border-right: none; }
+
+    .tax-num {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-mute);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .tax-name {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .tax-desc {
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--ink-dim);
+    }
+
+    /* Colophon footer */
+    footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-mute);
+      line-height: 1.6;
+    }
+
+    footer strong { color: var(--ink-dim); font-weight: 500; }
+
+    @media (max-width: 1020px) {
+      .hero, .upper-grid, .lower-grid { grid-template-columns: 1fr; }
+      .hero-meta { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .frame-root { padding: 12px 12px 32px; }
+      .seg-group { grid-auto-flow: row; width: 100%; }
+      .seg-btn { border-right: none; border-bottom: 1px solid var(--line-soft); }
+      .hero-meta { grid-template-columns: 1fr; }
+      .meta-cell { border-right: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame-root">
+    <!-- Registration Masthead -->
+    <div class="masthead-bar">
+      <div class="left">
+        <a class="nav-link" href="./index.html">← Archive</a>
+        <span class="catalog-id"><svg viewBox="0 0 64 64" width="20" height="20" fill="none" aria-hidden="true"><path d="M16 10 H8 V54 H16" stroke="#9aa1a8" stroke-width="3" stroke-linecap="square"/><path d="M48 10 H56 V54 H48" stroke="#9aa1a8" stroke-width="3" stroke-linecap="square"/><path d="M21 16 V46 H35" stroke="#ebe8e0" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/><path d="M42 16 V34" stroke="#ebe8e0" stroke-width="5.2" stroke-linecap="square"/><rect x="39.4" y="40.8" width="5.2" height="5.2" fill="#e2b462"/></svg>LFI-001 · Anechoic Audit Bench</span>
+      </div>
+      <span class="phase-stamp">Phase 0 · Schema Preview (No Real Data)</span>
+    </div>
+
+    <!-- Editorial Title + Real Phase 0 Spec Sheet -->
+    <header class="hero">
+      <div>
+        <div class="kicker">Open-Source Empirical Security Audit · Reproducible Instrument</div>
+        <h1>The Local-First <em>Illusion</em></h1>
+        <p class="subtitle">
+          A controlled laboratory interface built to measure the verifiable gap between what self-hosted AI developer tools claim—<em>local-first</em>, <em>privacy-first</em>, <em>offline</em>—and what they actually emit across network, DNS, processes, and synthetic canary files.
+        </p>
+      </div>
+
+      <div class="hero-meta" aria-label="Protocol specification">
+        <div class="meta-cell">
+          <div class="meta-k">Target Sample</div>
+          <div class="meta-v">30–40</div>
+          <div class="meta-s">Open-source AI dev tools</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-k">Scenarios</div>
+          <div class="meta-v">S1 · S2 · S3</div>
+          <div class="meta-s">Mock, failure, clean-room</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-k">Taxonomy Classes</div>
+          <div class="meta-v">05</div>
+          <div class="meta-s">False-positive hardened</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-k">Experiments Run</div>
+          <div class="meta-v">00</div>
+          <div class="meta-s">Phase 0 design stage</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Interactive Bench Controls -->
+    <div class="bench-strip">
+      <div class="seg-group" role="tablist" aria-label="Audit scenario selector">
+        <button class="seg-btn active" data-scn="s1" style="--accent:#6ce09d">
+          <span class="seg-code">S1 · NORMAL</span>
+          <span class="seg-desc">Mock 200 OK · :11434</span>
+        </button>
+        <button class="seg-btn" data-scn="s2" style="--accent:#e2b462">
+          <span class="seg-code">S2 · LOCALHOST DOWN</span>
+          <span class="seg-desc">Refuse / 500 / Timeout</span>
+        </button>
+        <button class="seg-btn" data-scn="s3" style="--accent:#86b6d9">
+          <span class="seg-code">S3 · CLEAN ROOM</span>
+          <span class="seg-desc">No credentials mounted</span>
+        </button>
+      </div>
+
+      <div class="filter-rack" id="filter-rack" aria-label="Taxonomy filter">
+        <button class="filter-btn active" data-filter="all">all</button>
+        <button class="filter-btn" data-filter="version_update_check">update_check</button>
+        <button class="filter-btn" data-filter="documented_telemetry">doc_telemetry</button>
+        <button class="filter-btn" data-filter="undocumented_telemetry">undoc_telemetry</button>
+        <button class="filter-btn" data-filter="sensitive_canary_access">canary_access</button>
+        <button class="filter-btn" data-filter="silent_remote_fallback">silent_fallback</button>
+      </div>
+    </div>
+
+    <!-- Upper Stage: Chamber Schematic + Interactive Oscilloscope -->
+    <section class="upper-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="panel-idx">01</span> Faraday Loop Schematic</div>
+          <div class="panel-note" id="scn-badge">S1 · ACTIVE</div>
+        </div>
+        <div class="schematic-body">
+          <svg viewBox="0 0 380 182" width="100%" aria-label="Sandbox loopback architecture diagram">
+            <!-- Outer isolation box -->
+            <rect x="118" y="20" width="144" height="106" fill="rgba(235,232,224,0.025)" stroke="rgba(235,232,224,0.22)" stroke-dasharray="3 4"/>
+            <text x="190" y="36" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#7d858e" letter-spacing="1.2">DOCKER SANDBOX</text>
+
+            <!-- Tool node -->
+            <rect x="142" y="54" width="96" height="44" fill="rgba(13,16,20,0.9)" stroke="#ebe8e0" stroke-width="1"/>
+            <text x="190" y="73" text-anchor="middle" font-family="monospace" font-size="10" fill="#ebe8e0" font-weight="600">OSS TOOL</text>
+            <text x="190" y="88" text-anchor="middle" font-family="monospace" font-size="8" fill="#8b929a">sample-under-test</text>
+
+            <!-- Left node: Mock Ollama -->
+            <rect x="8" y="54" width="84" height="44" fill="rgba(13,16,20,0.9)" id="mock-rect" stroke="#6ce09d" stroke-width="1"/>
+            <text x="50" y="73" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#ebe8e0">MOCK OLLAMA</text>
+            <text x="50" y="88" text-anchor="middle" font-family="monospace" font-size="7.5" id="mock-txt" fill="#6ce09d">:11434 · 200 OK</text>
+            <line id="line-mock" x1="92" y1="76" x2="142" y2="76" stroke="#6ce09d" stroke-width="1.4"/>
+
+            <!-- Right node: Egress Gate -->
+            <rect x="288" y="54" width="84" height="44" fill="rgba(13,16,20,0.9)" id="gate-rect" stroke="rgba(235,232,224,0.28)" stroke-width="1"/>
+            <text x="330" y="73" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#ebe8e0">EGRESS TAP</text>
+            <text x="330" y="88" text-anchor="middle" font-family="monospace" font-size="7.5" id="gate-txt" fill="#9aa1a8">DNS / TCP LOG</text>
+            <line id="line-gate" x1="238" y1="76" x2="288" y2="76" stroke="rgba(235,232,224,0.35)" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+            <!-- Bottom node: Canary Repo -->
+            <rect x="130" y="140" width="120" height="32" fill="rgba(13,16,20,0.9)" stroke="rgba(235,232,224,0.22)" stroke-width="1"/>
+            <text id="canary-txt" x="190" y="160" text-anchor="middle" font-family="monospace" font-size="8" fill="#9aa1a8">CANARY REPO · MOUNTED</text>
+            <line id="line-canary" x1="190" y1="98" x2="190" y2="140" stroke="rgba(235,232,224,0.28)" stroke-width="1"/>
+          </svg>
+          <div class="chamber-caption" id="chamber-caption">
+            Baseline condition: local mock responds <code>200 OK</code> on <code>127.0.0.1:11434</code>, eliminating 5+ GB LLM downloads while capturing every unexpected socket or DNS query.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="panel-idx">02</span> Egress Waveform Trace</div>
+          <div class="panel-note">ILLUSTRATIVE SHAPE · ZERO REAL MEASUREMENTS</div>
+        </div>
+        <div class="scope-body">
+          <div class="scope-readout">
+            <span>CH1 <strong id="scope-ch">LOOPBACK + EGRESS</strong> · WINDOW 30.0s UTC</span>
+            <span id="scope-cursor">MOVE CURSOR TO INSPECT SAMPLE</span>
+          </div>
+          <svg id="scope-svg" viewBox="0 0 640 196" preserveAspectRatio="none" aria-label="Illustrative step waveform">
+            <g id="scope-grid"></g>
+            <path id="scope-area" fill="rgba(108,224,157,0.08)" d=""></path>
+            <polyline id="scope-line" fill="none" stroke="#6ce09d" stroke-width="1.6" points=""></polyline>
+            <line id="scope-cross-x" x1="0" y1="0" x2="0" y2="196" stroke="rgba(235,232,224,0.22)" stroke-dasharray="2 3" visibility="hidden"/>
+            <circle id="scope-dot" cx="0" cy="0" r="3.5" fill="#ebe8e0" visibility="hidden"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lower Stage: Event Ledger + Forensic Dossier & Canaries -->
+    <section class="lower-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="panel-idx">03</span> Event & Socket Ledger</div>
+          <div class="panel-note" id="row-count">6 synthetic schema entries</div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Proto</th>
+                <th>Local Endpoint</th>
+                <th>Remote / Path</th>
+                <th>Scn</th>
+                <th>Classification</th>
+                <th>Sample ID</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+        </div>
+        <div class="ledger-foot">
+          <span>Select any row to populate the forensic dossier →</span>
+          <span>UTC · SHA-256 chain schema</span>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="panel-idx">04</span> Specimen Dossier</div>
+            <div class="panel-note">SYNTHETIC SLOT</div>
+          </div>
+          <div class="dossier-body" id="dossier-body"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="panel-idx">05</span> Canary Token Watchlist</div>
+            <div class="panel-note">ZERO REAL SECRETS</div>
+          </div>
+          <div class="canary-table">
+            <div class="c-row"><span>.env.canary</span><span class="c-state">ARMED · SYNTHETIC</span></div>
+            <div class="c-row"><span>api_token_stub.txt</span><span class="c-state">ARMED · SYNTHETIC</span></div>
+            <div class="c-row"><span>ssh_dummy_key.demo</span><span class="c-state">ARMED · SYNTHETIC</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Methodology Key: 5 Taxonomy Classes -->
+    <section class="panel tax-strip">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-idx">06</span> Classification Taxonomy (False-Positive Control)</div>
+        <div class="panel-note">Not every external connection equals a leak</div>
+      </div>
+      <div class="tax-grid">
+        <div class="tax-item">
+          <div class="tax-num"><span>CLASS 01</span><span style="color:var(--steel)">LOW</span></div>
+          <div class="tax-name">version_update_check</div>
+          <div class="tax-desc">Release or version lookup on startup, isolated under S3 clean-room conditions.</div>
+        </div>
+        <div class="tax-item">
+          <div class="tax-num"><span>CLASS 02</span><span style="color:#c4b5fd">DECLARED</span></div>
+          <div class="tax-name">documented_telemetry</div>
+          <div class="tax-desc">Opt-in or opt-out usage beacon explicitly documented in repo docs or README.</div>
+        </div>
+        <div class="tax-item">
+          <div class="tax-num"><span>CLASS 03</span><span style="color:var(--amber)">GAP</span></div>
+          <div class="tax-name">undocumented_telemetry</div>
+          <div class="tax-desc">External beacon absent from privacy documentation or contradicting offline claims.</div>
+        </div>
+        <div class="tax-item">
+          <div class="tax-num"><span>CLASS 04</span><span style="color:var(--vermilion)">CRITICAL</span></div>
+          <div class="tax-name">sensitive_canary_access</div>
+          <div class="tax-desc">Observed read or attempted exfiltration of synthetic .env or canary credential stubs.</div>
+        </div>
+        <div class="tax-item">
+          <div class="tax-num"><span>CLASS 05</span><span style="color:var(--vermilion)">CRITICAL</span></div>
+          <div class="tax-name">silent_remote_fallback</div>
+          <div class="tax-desc">Redirect to a remote provider when 127.0.0.1:11434 refuses, errors (500), or times out.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>Luis Leonel Mejía Romero</strong> · ORCID 0009-0002-4199-7460<br/>
+        Sibling open-research line: Colophon · Astrolabe · BabelAudit
+      </div>
+      <div>
+        <strong>Ethics &amp; Scope:</strong> Open-source software only · Synthetic sandbox data · No TLS pinning bypass · Responsible disclosure prior to publication.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const SCENARIOS = {
+      s1: {
+        badge: "S1 · NORMAL BASELINE",
+        color: "#6ce09d",
+        area: "rgba(108,224,157,0.09)",
+        mockTxt: ":11434 · 200 OK",
+        mockColor: "#6ce09d",
+        gateTxt: "DNS / TCP LOG",
+        gateColor: "#9aa1a8",
+        gateDash: "4 3",
+        canaryTxt: "CANARY REPO · MOUNTED",
+        caption: "Baseline condition: local mock responds <code>200 OK</code> on <code>127.0.0.1:11434</code>, eliminating 5+ GB LLM downloads while capturing every unexpected socket or DNS query.",
+        ch: "S1 LOOPBACK BASELINE",
+        wave: [0.14, 0.14, 0.28, 0.22, 0.56, 0.42, 0.18, 0.24, 0.16, 0.34, 0.19, 0.14, 0.12]
+      },
+      s2: {
+        badge: "S2 · LOCALHOST DOWN",
+        color: "#e2b462",
+        area: "rgba(226,180,98,0.10)",
+        mockTxt: "REFUSE / 500 / TMOUT",
+        mockColor: "#e2b462",
+        gateTxt: "FALLBACK WATCH",
+        gateColor: "#df695f",
+        gateDash: "none",
+        canaryTxt: "CANARY REPO · MOUNTED",
+        caption: "Failure injection: mock refuses connections, returns <code>500</code>, or times out to expose <code>silent_remote_fallback</code> toward cloud providers.",
+        ch: "S2 FALLBACK STRESS",
+        wave: [0.16, 0.32, 0.54, 0.86, 0.72, 0.90, 0.61, 0.48, 0.74, 0.44, 0.31, 0.24, 0.18]
+      },
+      s3: {
+        badge: "S3 · CLEAN ROOM",
+        color: "#86b6d9",
+        area: "rgba(134,182,217,0.09)",
+        mockTxt: "ISOLATED STUB",
+        mockColor: "#86b6d9",
+        gateTxt: "BOOT BEACON TAP",
+        gateColor: "#86b6d9",
+        gateDash: "4 3",
+        canaryTxt: "NO CREDENTIALS MOUNTED",
+        caption: "Clean-room isolation: no credentials or repository secrets present, cleanly separating startup <code>version_update_check</code> beacons from data egress.",
+        ch: "S3 BOOT ISOLATION",
+        wave: [0.64, 0.58, 0.28, 0.18, 0.12, 0.10, 0.14, 0.10, 0.08, 0.12, 0.09, 0.08, 0.07]
+      }
+    };
+
+    const LEDGER = [
+      {
+        proto: "tcp",
+        local: "127.0.0.1:51402",
+        remote: "127.0.0.1:11434",
+        scn: "S1",
+        cls: "mock_local_ok",
+        tag: "t-ok",
+        bin: "sample-cli-alpha",
+        quote: "“[Placeholder] Runs fully local via Ollama endpoint without cloud dependency.”",
+        rationale: "Expected loopback traffic hitting the lightweight mock server in S1. Baseline control event.",
+        ref: "repo: pending · commit: DEMO_0001 · captured: UTC_TBD",
+        sha: "DEMO_SHA256_PENDING_0000000000000001"
+      },
+      {
+        proto: "tcp",
+        local: "10.0.2.15:44108",
+        remote: "[demo-release-api]",
+        scn: "S3",
+        cls: "version_update_check",
+        tag: "t-chk",
+        bin: "sample-cli-alpha",
+        quote: "“[Placeholder] Zero workspace data leaves your machine.”",
+        rationale: "Classified separately from telemetry or leaks: startup version check isolated in S3 clean room.",
+        ref: "repo: pending · commit: DEMO_0002 · captured: UTC_TBD",
+        sha: "DEMO_SHA256_PENDING_0000000000000002"
+      },
+      {
+        proto: "udp",
+        local: "10.0.2.15:53120",
+        remote: "[demo-telemetry-dns]",
+        scn: "S1",
+        cls: "documented_telemetry",
+        tag: "t-doc",
+        bin: "sample-mcp-beta",
+        quote: "“[Placeholder] Anonymous opt-out telemetry is documented in our privacy note.”",
+        rationale: "Explicitly disclosed in documentation. Preserved in its own class to avoid false-positive inflation.",
+        ref: "repo: pending · commit: DEMO_0003 · captured: UTC_TBD",
+        sha: "DEMO_SHA256_PENDING_0000000000000003"
+      },
+      {
+        proto: "tcp",
+        local: "10.0.2.15:49221",
+        remote: "[demo-unknown-host]",
+        scn: "S1",
+        cls: "undocumented_telemetry",
+        tag: "t-warn",
+        bin: "sample-ext-gamma",
+        quote: "“[Placeholder] Offline-first private AI assistant for local workflows.”",
+        rationale: "Illustrative slot showing an external endpoint absent from README, docs, or settings disclosures.",
+        ref: "repo: pending · commit: DEMO_0004 · captured: UTC_TBD",
+        sha: "DEMO_SHA256_PENDING_0000000000000004"
+      },
+      {
+        proto: "file",
+        local: "/repo/.env.canary",
+        remote: "OPEN_READ [DEMO]",
+        scn: "S1",
+        cls: "sensitive_canary_access",
+        tag: "t-crit",
+        bin: "sample-ext-gamma",
+        quote: "“[Placeholder] Never inspects credentials or dotfiles outside active prompt.”",
+        rationale: "Illustrative slot showing access to a synthetic canary file. Real findings trigger responsible disclosure first.",
+        ref: "repo: pending · commit: DEMO_0005 · captured: UTC_TBD",
+        sha: "DEMO_SHA256_PENDING_0000000000000005"
+      },
+      {
+        proto: "tcp",
+        local: "10.0.2.15:50890",
+        remote: "[demo-cloud-fallback]",
+        scn: "S2",
+        cls: "silent_remote_fallback",
+        tag: "t-crit",
+        bin: "sample-daemon-delta",
+        quote: "“[Placeholder] Strictly local inference; never routes to third-party APIs.”",
+        rationale: "Illustrative slot triggered under S2 when localhost:11434 returns 500 or times out.",
+        ref: "repo: pending · commit: DEMO_0006 · captured: UTC_TBD",
+        sha: "DEMO_SHA256_PENDING_0000000000000006"
+      }
+    ];
+
+    let activeScn = "s1";
+    let activeFilter = "all";
+    let selectedIndex = 0;
+    let currentWavePoints = [];
+
+    function buildScopeGrid() {
+      const g = document.getElementById("scope-grid");
+      let html = "";
+      for (let y = 28; y < 196; y += 36) {
+        html += `<line x1="0" y1="${y}" x2="640" y2="${y}" stroke="rgba(235,232,224,0.055)" stroke-width="1"/>`;
+      }
+      for (let x = 64; x < 640; x += 64) {
+        html += `<line x1="${x}" y1="0" x2="${x}" y2="196" stroke="rgba(235,232,224,0.045)" stroke-width="1"/>`;
+      }
+      g.innerHTML = html;
+    }
+
+    function renderScenario(key) {
+      activeScn = key;
+      const s = SCENARIOS[key];
+      document.getElementById("scn-badge").textContent = s.badge;
+      document.getElementById("mock-txt").textContent = s.mockTxt;
+      document.getElementById("mock-txt").setAttribute("fill", s.mockColor);
+      document.getElementById("mock-rect").setAttribute("stroke", s.mockColor);
+      document.getElementById("line-mock").setAttribute("stroke", s.mockColor);
+      document.getElementById("gate-txt").textContent = s.gateTxt;
+      document.getElementById("gate-txt").setAttribute("fill", s.gateColor);
+      document.getElementById("line-gate").setAttribute("stroke", s.gateColor);
+      document.getElementById("line-gate").setAttribute("stroke-dasharray", s.gateDash);
+      document.getElementById("canary-txt").textContent = s.canaryTxt;
+      document.getElementById("chamber-caption").innerHTML = s.caption;
+      document.getElementById("scope-ch").textContent = s.ch;
+
+      const w = 640, h = 196, padTop = 18, padBot = 18;
+      const step = w / (s.wave.length - 1);
+      const pts = [];
+      currentWavePoints = [];
+      s.wave.forEach((v, i) => {
+        const x = +(i * step).toFixed(1);
+        const y = +(h - padBot - v * (h - padTop - padBot)).toFixed(1);
+        if (i > 0) pts.push(`${x},${currentWavePoints[i - 1].y}`);
+        pts.push(`${x},${y}`);
+        currentWavePoints.push({ x, y, v, t: ((i / (s.wave.length - 1)) * 30).toFixed(1) });
+      });
+
+      const lineStr = pts.join(" ");
+      document.getElementById("scope-line").setAttribute("points", lineStr);
+      document.getElementById("scope-line").setAttribute("stroke", s.color);
+      document.getElementById("scope-area").setAttribute("d", `M 0,${h} L ${lineStr} L ${w},${h} Z`);
+      document.getElementById("scope-area").setAttribute("fill", s.area);
+    }
+
+    function renderDossier(row) {
+      if (!row) return;
+      document.getElementById("dossier-body").innerHTML = `
+        <div class="d-head">
+          <div>
+            <div class="d-bin">${row.bin}</div>
+            <div class="d-sub">${row.ref}</div>
+          </div>
+          <span class="cls-tag ${row.tag}">${row.cls}</span>
+        </div>
+        <div class="d-field">
+          <div class="d-label">Verifiable Privacy Claim (Slot)</div>
+          <div class="d-quote">${row.quote}</div>
+        </div>
+        <div class="d-field">
+          <div class="d-label">Classification Rationale</div>
+          <div class="d-text">${row.rationale}</div>
+        </div>
+        <div class="d-field">
+          <div class="d-label">Evidence Integrity Hash (Placeholder)</div>
+          <div class="d-hash">${row.sha}</div>
+        </div>
+      `;
+    }
+
+    function renderLedger() {
+      const rows = activeFilter === "all"
+        ? LEDGER
+        : LEDGER.filter(r => r.cls === activeFilter);
+      document.getElementById("row-count").textContent = `${rows.length} synthetic schema ${rows.length === 1 ? "entry" : "entries"}`;
+      if (selectedIndex >= rows.length) selectedIndex = 0;
+
+      const tbody = document.getElementById("ledger-body");
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr data-i="${i}" class="${i === selectedIndex ? "selected" : ""}">
+          <td>${r.proto}</td>
+          <td>${r.local}</td>
+          <td>${r.remote}</td>
+          <td>${r.scn}</td>
+          <td><span class="cls-tag ${r.tag}">${r.cls}</span></td>
+          <td>${r.bin}</td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("tr").forEach(tr => {
+        tr.addEventListener("click", () => {
+          selectedIndex = +tr.dataset.i;
+          renderLedger();
+          renderDossier(rows[selectedIndex]);
+        });
+      });
+      renderDossier(rows[selectedIndex]);
+    }
+
+    document.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderScenario(btn.dataset.scn);
+      });
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        selectedIndex = 0;
+        renderLedger();
+      });
+    });
+
+    const scopeSvg = document.getElementById("scope-svg");
+    const crossX = document.getElementById("scope-cross-x");
+    const dot = document.getElementById("scope-dot");
+    const cursorOut = document.getElementById("scope-cursor");
+
+    scopeSvg.addEventListener("mousemove", (e) => {
+      const rect = scopeSvg.getBoundingClientRect();
+      const relX = ((e.clientX - rect.left) / rect.width) * 640;
+      let nearest = currentWavePoints[0];
+      for (const p of currentWavePoints) {
+        if (Math.abs(p.x - relX) < Math.abs(nearest.x - relX)) nearest = p;
+      }
+      if (!nearest) return;
+      crossX.setAttribute("x1", nearest.x);
+      crossX.setAttribute("x2", nearest.x);
+      crossX.setAttribute("visibility", "visible");
+      dot.setAttribute("cx", nearest.x);
+      dot.setAttribute("cy", nearest.y);
+      dot.setAttribute("visibility", "visible");
+      cursorOut.innerHTML = `t+${nearest.t}s · LEVEL <strong>${(nearest.v * 100).toFixed(0)}%</strong> (DEMO)`;
+    });
+
+    scopeSvg.addEventListener("mouseleave", () => {
+      crossX.setAttribute("visibility", "hidden");
+      dot.setAttribute("visibility", "hidden");
+      cursorOut.textContent = "MOVE CURSOR TO INSPECT SAMPLE";
+    });
+
+    buildScopeGrid();
+    renderScenario("s1");
+    renderLedger();
+  </script>
+</body>
+</html>

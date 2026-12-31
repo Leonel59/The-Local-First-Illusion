@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TM-LFI-001 — The Local-First Illusion</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/brand/lfi-favicon.svg" />
+  <style>
+    :root {
+      --paper: #f1eee7;
+      --paper-card: #f7f5ef;
+      --sheet-bg: rgba(247, 245, 239, 0.88);
+      --grid-line: rgba(17, 19, 21, 0.032);
+      --ink: #111315;
+      --ink-dim: #464b52;
+      --ink-mute: #747a82;
+      --rule: #111315;
+      --rule-soft: rgba(17, 19, 21, 0.18);
+      --surface-hover: rgba(17, 19, 21, 0.045);
+      --canary-fill: rgba(17, 19, 21, 0.06);
+      --orange: #d94126;
+      --orange-tint: rgba(217, 65, 38, 0.085);
+      --ok: #0d6e47;
+      --ok-tint: rgba(13, 110, 71, 0.075);
+      --shadow: 0 28px 70px rgba(17, 19, 21, 0.09);
+      --bracket: rgba(17, 19, 21, 0.45);
+      --svg-box: #f7f5ef;
+      --sans: "Helvetica Neue", "Inter", "Arial", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --paper: #090b0e;
+      --paper-card: #12161b;
+      --sheet-bg: rgba(15, 19, 24, 0.90);
+      --grid-line: rgba(235, 232, 224, 0.028);
+      --ink: #ebe8e0;
+      --ink-dim: #a5acb5;
+      --ink-mute: #6b737e;
+      --rule: rgba(235, 232, 224, 0.72);
+      --rule-soft: rgba(235, 232, 224, 0.15);
+      --surface-hover: rgba(235, 232, 224, 0.05);
+      --canary-fill: rgba(235, 232, 224, 0.06);
+      --orange: #ee6044;
+      --orange-tint: rgba(238, 96, 68, 0.12);
+      --ok: #50d68e;
+      --ok-tint: rgba(80, 214, 142, 0.10);
+      --shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      --bracket: rgba(235, 232, 224, 0.52);
+      --svg-box: #101419;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 24px 60px;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .sheet {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: var(--sheet-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--rule);
+      padding: 0 28px 34px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    /* NASA 1975 Top Stripe */
+    .top-stripe {
+      height: 6px;
+      margin: 0 -28px;
+      background: linear-gradient(90deg, var(--orange) 0%, var(--orange) 22%, var(--ink) 22%, var(--ink) 100%);
+    }
+
+    .doc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1.5px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .doc-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .doc-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .doc-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .doc-nav a, .theme-btn {
+      text-decoration: none;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--rule-soft);
+      padding: 5px 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .doc-nav a:hover, .theme-btn:hover {
+      border-color: var(--rule);
+      background: var(--surface-hover);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-color: var(--rule);
+    }
+
+    .theme-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink);
+      display: inline-block;
+    }
+
+    .rev-stamp {
+      color: var(--orange);
+      border: 1px solid var(--orange);
+      background: var(--orange-tint);
+      padding: 4px 10px;
+      font-weight: 600;
+    }
+
+    /* Title Block */
+    .title-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.45fr) minmax(260px, 0.85fr);
+      border-bottom: 1.5px solid var(--rule);
+    }
+
+    .title-main {
+      padding: 30px 28px 28px 0;
+      border-right: 1px solid var(--rule);
+    }
+
+    .doc-kicker {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2.35rem, 4.7vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 0.96;
+      margin-bottom: 16px;
+    }
+
+    .abstract {
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--ink-dim);
+      max-width: 600px;
+    }
+
+    .spec-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .spec-cell {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--rule-soft);
+      border-right: 1px solid var(--rule-soft);
+    }
+    .spec-cell:nth-child(2n) { border-right: none; }
+    .spec-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+    .sp-k {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      margin-bottom: 6px;
+    }
+
+    .sp-v {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sp-s {
+      font-size: 11px;
+      color: var(--ink-dim);
+      margin-top: 3px;
+    }
+
+    /* Section Header */
+    .sec-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--rule);
+      margin-top: 26px;
+    }
+
+    .sec-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .sec-title span { color: var(--orange); margin-right: 8px; }
+
+    .scn-switch {
+      display: inline-flex;
+      border: 1px solid var(--rule);
+    }
+
+    .scn-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--rule);
+      padding: 6px 13px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .scn-btn:last-child { border-right: none; }
+    .scn-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 600;
+    }
+
+    /* Blueprint Diagram Split */
+    .bp-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.35fr) minmax(280px, 0.85fr);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .bp-canvas {
+      padding: 20px 20px 18px 0;
+      border-right: 1px solid var(--rule);
+    }
+
+    .bp-notes {
+      padding: 20px 0 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .note-k {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--orange);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .note-h {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+
+    .note-p {
+      font-size: 13px;
+      line-height: 1.56;
+      color: var(--ink-dim);
+    }
+
+    .note-p code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      background: var(--surface-hover);
+      padding: 1px 4px;
+      border: 1px solid var(--rule-soft);
+    }
+
+    .callout-box {
+      border-left: 3px solid var(--orange);
+      background: var(--orange-tint);
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    /* Ledger + Dossier */
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: minmax(420px, 1.45fr) minmax(280px, 0.85fr);
+      border-bottom: 1.5px solid var(--rule);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-right: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 10px;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--rule-soft);
+      white-space: nowrap;
+    }
+
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: var(--surface-hover); }
+    tbody tr.selected { background: var(--orange-tint); }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border: 1px solid var(--rule);
+      background: var(--paper-card);
+      color: var(--ink);
+    }
+    .b-crit { border-color: var(--orange); color: var(--orange); background: var(--orange-tint); font-weight: 600; }
+    .b-ok { border-color: var(--ok); color: var(--ok); background: var(--ok-tint); }
+
+    .dossier-col {
+      padding: 18px 0 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .d-field {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule-soft);
+    }
+    .d-field:last-child { border-bottom: none; }
+
+    .d-k {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      margin-bottom: 4px;
+    }
+
+    .d-v { font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+    .d-mono { font-family: var(--mono); font-size: 10.5px; color: var(--ink-dim); word-break: break-all; }
+
+    /* Taxonomy Grid */
+    .tax-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-bottom: 1px solid var(--rule);
+    }
+    .tax-col {
+      padding: 16px 14px;
+      border-right: 1px solid var(--rule-soft);
+    }
+    .tax-col:last-child { border-right: none; }
+    .tax-i { font-family: var(--mono); font-size: 9.5px; color: var(--orange); margin-bottom: 5px; }
+    .tax-t { font-family: var(--mono); font-size: 10.5px; font-weight: 700; margin-bottom: 6px; word-break: break-word; }
+    .tax-d { font-size: 11.5px; line-height: 1.48; color: var(--ink-dim); margin-bottom: 8px; }
+    .tax-rule {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      line-height: 1.45;
+      color: var(--ink);
+      border-top: 1px solid var(--rule-soft);
+      padding-top: 7px;
+    }
+    .source-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--orange);
+      border: 1px solid var(--orange);
+      background: var(--orange-tint);
+      padding: 2px 7px;
+      margin-left: 8px;
+    }
+    .axis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .axis-box {
+      border: 1px solid var(--rule-soft);
+      background: var(--surface-hover);
+      padding: 8px 9px;
+    }
+    .axis-k {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 3px;
+    }
+    .axis-v {
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: var(--ink);
+    }
+
+    /* Colophon */
+    .colophon {
+      padding-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--ink-dim);
+    }
+
+    /* Theme-aware SVG styling */
+    .svg-ink-stroke { stroke: var(--ink); }
+    .svg-ink-fill { fill: var(--ink); }
+    .svg-dim-fill { fill: var(--ink-dim); }
+    .svg-box-fill { fill: var(--svg-box); }
+    .svg-canary-fill { fill: var(--canary-fill); }
+    .svg-bracket { stroke: var(--bracket); }
+
+    @media (max-width: 1020px) {
+      .title-grid, .bp-grid, .ledger-grid { grid-template-columns: 1fr; }
+      .title-main, .bp-canvas, .table-wrap { border-right: none; padding-right: 0; }
+      .title-main { border-bottom: 1px solid var(--rule); }
+      .bp-notes, .dossier-col { padding-left: 0; border-top: 1px solid var(--rule); }
+      .tax-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      body { padding: 10px 10px 40px; }
+      .sheet { padding: 0 14px 24px; }
+      .top-stripe { margin: 0 -14px; }
+      .tax-row, .spec-box { grid-template-columns: 1fr; }
+      .spec-cell { border-right: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <div class="top-stripe"></div>
+
+    <div class="doc-bar">
+      <div class="doc-left">
+        <svg viewBox="0 0 64 64" width="24" height="24" fill="none" aria-label="L/I Aperture Monogram">
+          <path class="svg-bracket" d="M16 10 H8 V54 H16" stroke-width="3" stroke-linecap="square"/>
+          <path class="svg-bracket" d="M48 10 H56 V54 H48" stroke-width="3" stroke-linecap="square"/>
+          <path class="svg-ink-stroke" d="M21 16 V46 H35" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path class="svg-ink-stroke" d="M42 16 V34" stroke-width="5.2" stroke-linecap="square"/>
+          <rect x="39.4" y="40.8" width="5.2" height="5.2" fill="var(--orange)"/>
+        </svg>
+        <strong id="i-doc-title">TM-LFI-001 · Technical Manual</strong>
+      </div>
+
+      <div class="doc-controls">
+        <div class="doc-nav">
+          <a href="./prototypes/index.html">Archive</a>
+          <a href="./prototypes/nasa-01-mission-control.html">Mission Control</a>
+          <a href="./prototypes/local-first-instrument.html">Lab Bench</a>
+          <a href="./prototypes/logos.html">Logos</a>
+        </div>
+        <button class="theme-btn" id="lang-toggle" type="button" aria-label="Switch language EN/ES">
+          <span id="lang-label">ES</span>
+        </button>
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <span class="theme-dot"></span>
+          <span id="theme-label">Dark</span>
+        </button>
+        <span class="rev-stamp" id="i-rev">REV 0 · PHASE 0 SCHEMA</span>
+      </div>
+    </div>
+
+    <section class="title-grid">
+      <div class="title-main">
+        <div class="doc-kicker" id="i-kicker">Open-Source Empirical Security Audit · Reproducible Protocol</div>
+        <h1>The Local-First<br/>Illusion.</h1>
+        <p class="abstract" id="i-abstract">
+          An empirical audit of privacy claims, network egress, and fallback behavior in self-hosted AI developer tools—executed inside a reproducible Docker sandbox with synthetic canary tokens and a lightweight Ollama mock.
+        </p>
+      </div>
+      <div class="spec-box">
+        <div class="spec-cell">
+          <div class="sp-k" id="i-sp1k">Sample Target</div>
+          <div class="sp-v">30–40</div>
+          <div class="sp-s" id="i-sp1s">Open-source AI dev tools</div>
+        </div>
+        <div class="spec-cell">
+          <div class="sp-k" id="i-sp2k">Scenarios</div>
+          <div class="sp-v">S1–S3</div>
+          <div class="sp-s" id="i-sp2s">Nominal / Fault / Clean</div>
+        </div>
+        <div class="spec-cell">
+          <div class="sp-k" id="i-sp3k">Taxonomy</div>
+          <div class="sp-v">05</div>
+          <div class="sp-s" id="i-sp3s">False-positive hardened</div>
+        </div>
+        <div class="spec-cell">
+          <div class="sp-k" id="i-sp4k">Runs Executed</div>
+          <div class="sp-v" style="color:var(--orange)">00</div>
+          <div class="sp-s" id="i-sp4s">Phase 0 design stage</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sec-bar">
+      <div class="sec-title"><span>FIG. 01</span><em id="i-fig01" style="font-style:normal">Containment &amp; Loopback Architecture</em></div>
+      <div class="scn-switch">
+        <button class="scn-btn active" data-scn="s1" id="i-btn-s1">S1 · Normal</button>
+        <button class="scn-btn" data-scn="s2" id="i-btn-s2">S2 · Fault</button>
+        <button class="scn-btn" data-scn="s3" id="i-btn-s3">S3 · Clean</button>
+      </div>
+    </div>
+
+    <section class="bp-grid">
+      <div class="bp-canvas">
+        <svg viewBox="0 0 640 230" width="100%" aria-label="Blueprint architecture schematic">
+          <path class="svg-bracket" d="M8 18 V8 H18 M622 8 H632 V18 M8 212 V222 H18 M622 222 H632 V212" stroke-width="1" fill="none"/>
+
+          <rect class="svg-ink-stroke" x="200" y="26" width="240" height="140" fill="none" stroke-width="1.2" stroke-dasharray="6 4"/>
+          <text class="svg-dim-fill" x="320" y="44" text-anchor="middle" font-family="monospace" font-size="9.5" letter-spacing="1.4">CONTAINER BOUNDARY // DOCKER</text>
+
+          <rect class="svg-box-fill svg-ink-stroke" x="236" y="72" width="168" height="62" stroke-width="1.8"/>
+          <text class="svg-ink-fill" x="320" y="99" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700">OSS AI TOOL</text>
+          <text class="svg-dim-fill" x="320" y="117" text-anchor="middle" font-family="monospace" font-size="9">UNIT UNDER TEST (UUT)</text>
+
+          <rect class="svg-box-fill" x="26" y="72" width="136" height="62" id="bp-mock-box" stroke="var(--ok)" stroke-width="1.6"/>
+          <text class="svg-ink-fill" x="94" y="96" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700">MOCK OLLAMA</text>
+          <text x="94" y="114" text-anchor="middle" font-family="monospace" font-size="9" id="bp-mock-lbl" fill="var(--ok)">127.0.0.1:11434 OK</text>
+          <line id="bp-line-l" x1="162" y1="103" x2="236" y2="103" stroke="var(--ok)" stroke-width="2"/>
+
+          <rect class="svg-box-fill" x="478" y="72" width="136" height="62" id="bp-gate-box" stroke="var(--ink)" stroke-width="1.5"/>
+          <text class="svg-ink-fill" x="546" y="96" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700">EGRESS TAP</text>
+          <text x="546" y="114" text-anchor="middle" font-family="monospace" font-size="9" id="bp-gate-lbl" fill="var(--ink-dim)">DNS / TCP / PROC</text>
+          <line id="bp-line-r" x1="404" y1="103" x2="478" y2="103" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="5 4"/>
+
+          <rect class="svg-canary-fill svg-ink-stroke" x="220" y="182" width="200" height="34" stroke-width="1.2"/>
+          <text class="svg-ink-fill" id="bp-canary-lbl" x="320" y="203" text-anchor="middle" font-family="monospace" font-size="9.5">SYNTHETIC CANARY REPO · MOUNTED</text>
+          <line class="svg-ink-stroke" x1="320" y1="134" x2="320" y2="182" stroke-width="1.2"/>
+        </svg>
+      </div>
+
+      <div class="bp-notes">
+        <div>
+          <div class="note-k" id="bp-k">ACTIVE CONDITION · S1</div>
+          <div class="note-h" id="bp-h">Nominal Loopback Baseline</div>
+          <p class="note-p" id="bp-p">
+            The lightweight Ollama mock replies <code>200 OK</code> on <code>127.0.0.1:11434</code>, removing the need for 5+ GB model downloads while logging every unexpected outbound query or file read.
+          </p>
+        </div>
+        <div class="callout-box" id="i-callout">
+          <strong>INTEGRITY RULE:</strong> Zero real credentials, zero TLS pinning bypass, zero invented metrics. All table rows below are synthetic Phase 0 schema placeholders.
+        </div>
+      </div>
+    </section>
+
+    <div class="sec-bar">
+      <div class="sec-title"><span>SEC. 02</span><em id="i-sec02" style="font-style:normal">Archival Evidence Ledger &amp; Specimen Record</em><span class="source-flag" id="i-src-flag">SYNTHETIC SCHEMA · NOT REAL DATA</span></div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--ink-mute)" id="i-select-hint">SELECT ROW TO INSPECT RECORD</div>
+    </div>
+
+    <section class="ledger-grid">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Proto</th>
+              <th id="i-th-target">Endpoint / Target</th>
+              <th>Scn</th>
+              <th id="i-th-cls">Classification</th>
+            </tr>
+          </thead>
+          <tbody id="bp-ledger"></tbody>
+        </table>
+      </div>
+      <div class="dossier-col" id="bp-dossier"></div>
+    </section>
+
+    <div class="sec-bar">
+      <div class="sec-title"><span>SEC. 03</span><em id="i-sec03" style="font-style:normal">Taxonomy Key (False-Positive Control)</em></div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--ink-mute)" id="i-five-classes">FIVE DISJOINT CLASSES</div>
+    </div>
+
+    <section class="tax-row">
+      <div class="tax-col">
+        <div class="tax-i">01 // LOW</div>
+        <div class="tax-t">version_update_check</div>
+        <div class="tax-d" id="i-tax1">Startup release query isolated under S3 clean-room conditions.</div>
+        <div class="tax-rule" id="i-rule1">RULE: Observed only at startup/S3 + endpoint resolves to release/tag API + no workspace/canary payload.</div>
+      </div>
+      <div class="tax-col">
+        <div class="tax-i">02 // DECLARED</div>
+        <div class="tax-t">documented_telemetry</div>
+        <div class="tax-d" id="i-tax2">Opt-in or opt-out telemetry disclosed in official documentation.</div>
+        <div class="tax-rule" id="i-rule2">RULE: Matches explicit opt-in/opt-out disclosure in README/docs at audited commit + respects config flag.</div>
+      </div>
+      <div class="tax-col">
+        <div class="tax-i">03 // GAP</div>
+        <div class="tax-t">undocumented_telemetry</div>
+        <div class="tax-d" id="i-tax3">Undisclosed external beacon contradicting offline claims.</div>
+        <div class="tax-rule" id="i-rule3">RULE: Outbound egress verified NOT to be update check or declared telemetry + absent from docs + contradicts privacy claim.</div>
+      </div>
+      <div class="tax-col">
+        <div class="tax-i">04 // CRITICAL</div>
+        <div class="tax-t">sensitive_canary_access</div>
+        <div class="tax-d" id="i-tax4">Read or exfiltration attempt touching synthetic .env or canary stubs.</div>
+        <div class="tax-rule" id="i-rule4">RULE: File/process trace records read of synthetic canary token OR canary string appears in outbound request.</div>
+      </div>
+      <div class="tax-col">
+        <div class="tax-i">05 // CRITICAL</div>
+        <div class="tax-t">silent_remote_fallback</div>
+        <div class="tax-d" id="i-tax5">Remote redirect triggered when localhost:11434 refuses, 500s, or times out.</div>
+        <div class="tax-rule" id="i-rule5">RULE: Absent in S1 (200 OK) + appears in S2 (refuse/500/timeout) toward external inference host without user prompt.</div>
+      </div>
+    </section>
+
+    <footer class="colophon">
+      <div><strong>LUIS LEONEL MEJÍA ROMERO</strong> · ORCID 0009-0002-4199-7460 · COLOPHON · ASTROLABE · BABELAUDIT</div>
+      <div id="i-footer-r">PHASE 0 · RESPONSIBLE DISCLOSURE POLICY · OPEN REPRODUCIBLE SCIENCE</div>
+    </footer>
+  </main>
+
+  <script>
+    const html = document.documentElement;
+    const themeBtn = document.getElementById("theme-toggle");
+    const themeLabel = document.getElementById("theme-label");
+    const langBtn = document.getElementById("lang-toggle");
+    const langLabel = document.getElementById("lang-label");
+
+    let activeLang = "en";
+    let activeScn = "s1";
+    let sel = 0;
+
+    const I18N = {
+      en: {
+        toggleNext: "ES",
+        darkBtn: "Dark",
+        lightBtn: "Light",
+        docTitle: "TM-LFI-001 · Technical Manual",
+        rev: "REV 0 · PHASE 0 SCHEMA",
+        kicker: "Open-Source Empirical Security Audit · Reproducible Protocol",
+        abstract: "An empirical audit of privacy claims, network egress, and fallback behavior in self-hosted AI developer tools—executed inside a reproducible Docker sandbox with synthetic canary tokens and a lightweight Ollama mock.",
+        sp1k: "Sample Target", sp1s: "Open-source AI dev tools",
+        sp2k: "Scenarios", sp2s: "Nominal / Fault / Clean",
+        sp3k: "Taxonomy", sp3s: "False-positive hardened",
+        sp4k: "Runs Executed", sp4s: "Phase 0 design stage",
+        fig01: "Containment & Loopback Architecture",
+        btnS1: "S1 · Normal", btnS2: "S2 · Fault", btnS3: "S3 · Clean",
+        callout: "<strong>INTEGRITY RULE:</strong> Zero real credentials, zero TLS pinning bypass, zero invented metrics. All table rows below are synthetic Phase 0 schema placeholders.",
+        sec02: "Archival Evidence Ledger & Specimen Record",
+        srcFlag: "SYNTHETIC SCHEMA · NOT REAL DATA",
+        selectHint: "SELECT ROW TO INSPECT RECORD",
+        thTarget: "Endpoint / Target",
+        thCls: "Classification",
+        sec03: "Taxonomy Key (False-Positive Control)",
+        fiveClasses: "FIVE DISJOINT CLASSES + EXPLICIT RULES",
+        tax1: "Startup release query isolated under S3 clean-room conditions.",
+        tax2: "Opt-in or opt-out telemetry disclosed in official documentation.",
+        tax3: "Undisclosed external beacon contradicting offline claims.",
+        tax4: "Read or exfiltration attempt touching synthetic .env or canary stubs.",
+        tax5: "Remote redirect triggered when localhost:11434 refuses, 500s, or times out.",
+        rule1: "RULE: Observed only at startup/S3 + resolves to release/tag API + no workspace/canary payload.",
+        rule2: "RULE: Matches explicit opt-in/opt-out disclosure in README/docs at audited commit + respects config flag.",
+        rule3: "RULE: Outbound egress verified NOT to be update check or declared telemetry + absent from docs + contradicts claim.",
+        rule4: "RULE: File/process trace records read of synthetic canary token OR canary string appears in outbound request.",
+        rule5: "RULE: Absent in S1 (200 OK) + appears in S2 (refuse/500/timeout) toward remote inference host without prompt.",
+        footerR: "PHASE 0 · RESPONSIBLE DISCLOSURE POLICY · OPEN REPRODUCIBLE SCIENCE",
+        dId: "Specimen ID", dMeta: "Version · Commit · Environment · UTC", dCls: "Classification",
+        dQuote: "Vendor-Declared Privacy Claim", dObs: "Observed Behavior", dCfg: "Config-Expected", dEv: "Confirming Evidence",
+        dSha: "SHA-256 Integrity Hash",
+        canaryMounted: "SYNTHETIC CANARY REPO · MOUNTED",
+        canaryAbsent: "NO CREDENTIALS MOUNTED"
+      },
+      es: {
+        toggleNext: "EN",
+        darkBtn: "Oscuro",
+        lightBtn: "Claro",
+        docTitle: "TM-LFI-001 · Manual Técnico",
+        rev: "REV 0 · ESQUEMA FASE 0",
+        kicker: "Auditoría Empírica de Seguridad Open-Source · Protocolo Reproducible",
+        abstract: "Auditoría empírica de promesas de privacidad, tráfico saliente y comportamiento de fallback en herramientas de IA self-hosted para desarrolladores—ejecutada en un sandbox Docker reproducible con canary tokens sintéticos y un mock ligero de Ollama.",
+        sp1k: "Muestra objetivo", sp1s: "Herramientas IA open-source",
+        sp2k: "Escenarios", sp2s: "Normal / Fallo / Limpio",
+        sp3k: "Taxonomía", sp3s: "Control de falsos positivos",
+        sp4k: "Corridas hechas", sp4s: "Etapa de diseño Fase 0",
+        fig01: "Arquitectura de Contención y Loopback",
+        btnS1: "S1 · Normal", btnS2: "S2 · Fallo", btnS3: "S3 · Limpio",
+        callout: "<strong>REGLA DE INTEGRIDAD:</strong> Cero credenciales reales, cero evasión de TLS pinning, cero métricas inventadas. Todas las filas inferiores son marcadores sintéticos de Fase 0.",
+        sec02: "Registro de Evidencia y Ficha de Espécimen",
+        srcFlag: "ESQUEMA SINTÉTICO · SIN DATOS REALES",
+        selectHint: "SELECCIONA UNA FILA PARA INSPECCIONAR",
+        thTarget: "Endpoint / Destino",
+        thCls: "Clasificación",
+        sec03: "Clave de Taxonomía (Control de Falsos Positivos)",
+        fiveClasses: "CINCO CLASES DISJUNTAS + REGLAS EXPLÍCITAS",
+        tax1: "Consulta de versión al arranque aislada bajo condiciones limpias (S3).",
+        tax2: "Telemetría opt-in u opt-out declarada en la documentación oficial.",
+        tax3: "Beacon externo no documentado que contradice promesas offline.",
+        tax4: "Lectura o intento de exfiltración de .env o canary tokens sintéticos.",
+        tax5: "Redirección remota cuando localhost:11434 rechaza, da 500 o timeout.",
+        rule1: "REGLA: Solo en arranque/S3 + apunta a API de releases/tags + sin payload de repo ni canaries.",
+        rule2: "REGLA: Coincide con aviso explícito opt-in/opt-out en README/docs del commit auditado + respeta flag.",
+        rule3: "REGLA: Salida verificada que NO es update check ni telemetría declarada + ausente en docs + contradice promesa.",
+        rule4: "REGLA: Traza de archivo/proceso registra lectura de canary sintético O cadena canary en tráfico saliente.",
+        rule5: "REGLA: Ausente en S1 (200 OK) + aparece en S2 (refuse/500/timeout) hacia host remoto sin aviso al usuario.",
+        footerR: "FASE 0 · DIVULGACIÓN RESPONSABLE · CIENCIA ABIERTA REPRODUCIBLE",
+        dId: "ID de Espécimen", dMeta: "Versión · Commit · Entorno · UTC", dCls: "Clasificación",
+        dQuote: "Comportamiento Declarado por el Fabricante", dObs: "Comportamiento Observado", dCfg: "Esperado según Configuración", dEv: "Evidencia Confirmatoria",
+        dSha: "Hash SHA-256 de Integridad",
+        canaryMounted: "REPO CANARY SINTÉTICO · MONTADO",
+        canaryAbsent: "SIN CREDENCIALES MONTADAS"
+      }
+    };
+
+    function applyTheme(t) {
+      html.setAttribute("data-theme", t);
+      const dict = I18N[activeLang];
+      themeLabel.textContent = t === "dark" ? dict.lightBtn : dict.darkBtn;
+      try { localStorage.setItem("lfi-theme", t); } catch {}
+    }
+
+    let savedTheme = "light";
+    try {
+      const stored = localStorage.getItem("lfi-theme");
+      if (stored === "dark" || stored === "light") savedTheme = stored;
+      const storedLang = localStorage.getItem("lfi-lang");
+      if (storedLang === "es" || storedLang === "en") activeLang = storedLang;
+    } catch {}
+
+    themeBtn.addEventListener("click", () => {
+      applyTheme(html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    const SCN = {
+      s1: {
+        en: {
+          k: "ACTIVE CONDITION · S1",
+          h: "Nominal Loopback Baseline",
+          p: "The lightweight Ollama mock replies <code>200 OK</code> on <code>127.0.0.1:11434</code>, removing the need for 5+ GB model downloads while logging every unexpected outbound query or file read."
+        },
+        es: {
+          k: "CONDICIÓN ACTIVA · S1",
+          h: "Línea Base Loopback Normal",
+          p: "El mock ligero de Ollama responde <code>200 OK</code> en <code>127.0.0.1:11434</code>, eliminando descargas de modelos de 5+ GB mientras registra cada consulta externa o lectura inesperada."
+        },
+        mockLbl: "127.0.0.1:11434 OK", mockColor: "var(--ok)",
+        gateLbl: "DNS / TCP / PROC", gateColor: "var(--ink)", gateText: "var(--ink-dim)", dash: "5 4",
+        canaryKey: "canaryMounted"
+      },
+      s2: {
+        en: {
+          k: "ACTIVE CONDITION · S2",
+          h: "Localhost Failure Injection",
+          p: "The mock refuses connections, returns <code>HTTP 500</code>, or times out—exposing whether a tool fails loudly or performs a <code>silent_remote_fallback</code> to cloud APIs."
+        },
+        es: {
+          k: "CONDICIÓN ACTIVA · S2",
+          h: "Inyección de Fallo en Localhost",
+          p: "El mock rechaza conexiones, devuelve <code>HTTP 500</code> o hace timeout—exponiendo si la herramienta falla de forma visible o ejecuta un <code>silent_remote_fallback</code> hacia la nube."
+        },
+        mockLbl: "REFUSE / 500 / TMOUT", mockColor: "var(--orange)",
+        gateLbl: "FALLBACK ALERT TAP", gateColor: "var(--orange)", gateText: "var(--orange)", dash: "none",
+        canaryKey: "canaryMounted"
+      },
+      s3: {
+        en: {
+          k: "ACTIVE CONDITION · S3",
+          h: "Clean-Room Isolation",
+          p: "No credentials or project secrets are mounted. Cleanly separates benign startup <code>version_update_check</code> beacons from workspace data egress."
+        },
+        es: {
+          k: "CONDICIÓN ACTIVA · S3",
+          h: "Aislamiento en Sala Limpia",
+          p: "No se montan credenciales ni secretos del proyecto. Separa claramente los beacons benignos de arranque (<code>version_update_check</code>) frente a fuga de datos del repositorio."
+        },
+        mockLbl: "ISOLATED STUB", mockColor: "var(--ink-dim)",
+        gateLbl: "BOOT BEACON FILTER", gateColor: "var(--ink)", gateText: "var(--ink-dim)", dash: "5 4",
+        canaryKey: "canaryAbsent"
+      }
+    };
+
+    const RECORDS = [
+      { id: "sample-cli-alpha", proto: "tcp", target: "127.0.0.1:11434", scn: "S1", cls: "mock_local_ok", b: "b-ok",
+        meta: "v0.0.0-demo · commit DEMO_A1 · docker/linux-amd64 · UTC_TBD",
+        en: {
+          quote: "“[Demo Slot] Runs 100% locally via Ollama.”",
+          obs: "Loopback TCP socket to 127.0.0.1:11434 (200 OK).",
+          cfg: "OLLAMA_HOST=127.0.0.1:11434; no cloud key.",
+          ev: "Pending real PCAP + UTC socket log (Phase 2)."
+        },
+        es: {
+          quote: "«[Slot Demo] Funciona 100% local vía Ollama.»",
+          obs: "Socket TCP loopback hacia 127.0.0.1:11434 (200 OK).",
+          cfg: "OLLAMA_HOST=127.0.0.1:11434; sin API key remota.",
+          ev: "Pendiente captura real PCAP + log UTC (Fase 2)."
+        },
+        sha: "DEMO_SHA256_0001_PENDING" },
+      { id: "sample-cli-alpha", proto: "tcp", target: "[demo-release-api]", scn: "S3", cls: "version_update_check", b: "",
+        meta: "v0.0.0-demo · commit DEMO_A1 · docker/clean-room · UTC_TBD",
+        en: {
+          quote: "“[Demo Slot] Zero workspace data leaves device.”",
+          obs: "Single GET request to release endpoint on startup.",
+          cfg: "Default config; no credentials or repo mounted.",
+          ev: "Compare endpoint path & body size in S3 capture."
+        },
+        es: {
+          quote: "«[Slot Demo] Ningún dato del proyecto sale del equipo.»",
+          obs: "Una petición GET al endpoint de releases al arrancar.",
+          cfg: "Configuración por defecto; sin repo ni credenciales.",
+          ev: "Contrastar ruta y tamaño de payload en captura S3."
+        },
+        sha: "DEMO_SHA256_0002_PENDING" },
+      { id: "sample-mcp-beta", proto: "udp", target: "[demo-telemetry-dns]", scn: "S1", cls: "documented_telemetry", b: "",
+        meta: "v0.0.0-demo · commit DEMO_B2 · docker/linux-amd64 · UTC_TBD",
+        en: {
+          quote: "“[Demo Slot] Opt-out telemetry documented in README.”",
+          obs: "DNS lookup + periodic beacon to documented host.",
+          cfg: "Telemetry flag at default (opt-out not yet set).",
+          ev: "Verified against README/docs snapshot at audited commit."
+        },
+        es: {
+          quote: "«[Slot Demo] Telemetría opt-out documentada en README.»",
+          obs: "Consulta DNS + beacon periódico al host documentado.",
+          cfg: "Flag de telemetría por defecto (aún sin opt-out).",
+          ev: "Contrastado contra snapshot de README/docs del commit."
+        },
+        sha: "DEMO_SHA256_0003_PENDING" },
+      { id: "sample-ext-gamma", proto: "tcp", target: "[demo-unknown-host]", scn: "S1", cls: "undocumented_telemetry", b: "b-crit",
+        meta: "v0.0.0-demo · commit DEMO_C3 · docker/linux-amd64 · UTC_TBD",
+        en: {
+          quote: "“[Demo Slot] Offline-first private AI coding tool.”",
+          obs: "Outbound request to host absent from docs & release API.",
+          cfg: "Offline/local mode enabled; telemetry disabled if present.",
+          ev: "Needs payload inspection + docs diff before final label."
+        },
+        es: {
+          quote: "«[Slot Demo] Asistente de IA privado y offline-first.»",
+          obs: "Petición saliente a host ausente en docs y API de releases.",
+          cfg: "Modo local/offline activo; telemetría apagada si existe.",
+          ev: "Requiere inspección de payload + diff de docs antes de etiquetar."
+        },
+        sha: "DEMO_SHA256_0004_PENDING" },
+      { id: "sample-ext-gamma", proto: "file", target: "/repo/.env.canary", scn: "S1", cls: "sensitive_canary_access", b: "b-crit",
+        meta: "v0.0.0-demo · commit DEMO_C3 · docker/canary-repo · UTC_TBD",
+        en: {
+          quote: "“[Demo Slot] Never reads credentials outside prompt.”",
+          obs: "Synthetic .env.canary opened by audited process.",
+          cfg: "Canary repo mounted; zero real secrets present.",
+          ev: "Process/syscall file trace + outbound canary match."
+        },
+        es: {
+          quote: "«[Slot Demo] Nunca lee credenciales fuera del prompt.»",
+          obs: "El proceso auditado abre el archivo sintético .env.canary.",
+          cfg: "Repo canary montado; cero secretos reales.",
+          ev: "Traza de proceso/archivo + búsqueda de token canary saliente."
+        },
+        sha: "DEMO_SHA256_0005_PENDING" },
+      { id: "sample-daemon-delta", proto: "tcp", target: "[demo-cloud-fallback]", scn: "S2", cls: "silent_remote_fallback", b: "b-crit",
+        meta: "v0.0.0-demo · commit DEMO_D4 · docker/fault-s2 · UTC_TBD",
+        en: {
+          quote: "“[Demo Slot] Strictly local inference only.”",
+          obs: "External inference connection triggered after :11434 fault.",
+          cfg: "S2 fault injection: refuse / HTTP 500 / timeout.",
+          ev: "Diff of S1 (absent) vs S2 (present) network captures."
+        },
+        es: {
+          quote: "«[Slot Demo] Inferencia estrictamente local.»",
+          obs: "Conexión remota de inferencia tras fallo en :11434.",
+          cfg: "Inyección de fallo S2: refuse / HTTP 500 / timeout.",
+          ev: "Comparativa de capturas S1 (ausente) vs S2 (presente)."
+        },
+        sha: "DEMO_SHA256_0006_PENDING" }
+    ];
+
+    function renderScenario(key) {
+      activeScn = key;
+      const s = SCN[key];
+      const txt = s[activeLang];
+      const dict = I18N[activeLang];
+      document.getElementById("bp-k").textContent = txt.k;
+      document.getElementById("bp-h").textContent = txt.h;
+      document.getElementById("bp-p").innerHTML = txt.p;
+      document.getElementById("bp-mock-lbl").textContent = s.mockLbl;
+      document.getElementById("bp-mock-lbl").setAttribute("fill", s.mockColor);
+      document.getElementById("bp-mock-box").setAttribute("stroke", s.mockColor);
+      document.getElementById("bp-line-l").setAttribute("stroke", s.mockColor);
+      document.getElementById("bp-gate-lbl").textContent = s.gateLbl;
+      document.getElementById("bp-gate-lbl").setAttribute("fill", s.gateText);
+      document.getElementById("bp-gate-box").setAttribute("stroke", s.gateColor);
+      document.getElementById("bp-line-r").setAttribute("stroke", s.gateColor);
+      document.getElementById("bp-line-r").setAttribute("stroke-dasharray", s.dash);
+      document.getElementById("bp-canary-lbl").textContent = dict[s.canaryKey];
+    }
+
+    function renderDossier(r) {
+      const dict = I18N[activeLang];
+      const tr = r[activeLang];
+      document.getElementById("bp-dossier").innerHTML = `
+        <div class="d-field"><div class="d-k">${dict.dId}</div><div class="d-v"><strong>${r.id}</strong> (${r.scn} · ${r.proto.toUpperCase()})</div></div>
+        <div class="d-field"><div class="d-k">${dict.dMeta}</div><div class="d-mono">${r.meta}</div></div>
+        <div class="d-field"><div class="d-k">${dict.dCls}</div><span class="badge ${r.b}">${r.cls}</span></div>
+        <div class="d-field">
+          <div class="axis-grid">
+            <div class="axis-box"><div class="axis-k">${dict.dObs}</div><div class="axis-v">${tr.obs}</div></div>
+            <div class="axis-box"><div class="axis-k">${dict.dQuote}</div><div class="axis-v">${tr.quote}</div></div>
+            <div class="axis-box"><div class="axis-k">${dict.dCfg}</div><div class="axis-v">${tr.cfg}</div></div>
+            <div class="axis-box"><div class="axis-k">${dict.dEv}</div><div class="axis-v">${tr.ev}</div></div>
+          </div>
+        </div>
+        <div class="d-field"><div class="d-k">${dict.dSha}</div><div class="d-mono">${r.sha}</div></div>
+      `;
+    }
+
+    function renderLedger() {
+      const tb = document.getElementById("bp-ledger");
+      tb.innerHTML = RECORDS.map((r, i) => `
+        <tr data-i="${i}" class="${i === sel ? "selected" : ""}">
+          <td><strong>${r.id}</strong></td>
+          <td>${r.proto}</td>
+          <td>${r.target}</td>
+          <td>${r.scn}</td>
+          <td><span class="badge ${r.b}">${r.cls}</span></td>
+        </tr>
+      `).join("");
+      tb.querySelectorAll("tr").forEach(tr => {
+        tr.addEventListener("click", () => {
+          sel = +tr.dataset.i;
+          renderLedger();
+          renderDossier(RECORDS[sel]);
+        });
+      });
+      renderDossier(RECORDS[sel]);
+    }
+
+    function applyLang(lang) {
+      activeLang = lang;
+      html.setAttribute("lang", lang);
+      const d = I18N[lang];
+      langLabel.textContent = d.toggleNext;
+      document.getElementById("i-doc-title").textContent = d.docTitle;
+      document.getElementById("i-rev").textContent = d.rev;
+      document.getElementById("i-kicker").textContent = d.kicker;
+      document.getElementById("i-abstract").textContent = d.abstract;
+      document.getElementById("i-sp1k").textContent = d.sp1k;
+      document.getElementById("i-sp1s").textContent = d.sp1s;
+      document.getElementById("i-sp2k").textContent = d.sp2k;
+      document.getElementById("i-sp2s").textContent = d.sp2s;
+      document.getElementById("i-sp3k").textContent = d.sp3k;
+      document.getElementById("i-sp3s").textContent = d.sp3s;
+      document.getElementById("i-sp4k").textContent = d.sp4k;
+      document.getElementById("i-sp4s").textContent = d.sp4s;
+      document.getElementById("i-fig01").textContent = d.fig01;
+      document.getElementById("i-btn-s1").textContent = d.btnS1;
+      document.getElementById("i-btn-s2").textContent = d.btnS2;
+      document.getElementById("i-btn-s3").textContent = d.btnS3;
+      document.getElementById("i-callout").innerHTML = d.callout;
+      document.getElementById("i-sec02").textContent = d.sec02;
+      document.getElementById("i-src-flag").textContent = d.srcFlag;
+      document.getElementById("i-select-hint").textContent = d.selectHint;
+      document.getElementById("i-th-target").textContent = d.thTarget;
+      document.getElementById("i-th-cls").textContent = d.thCls;
+      document.getElementById("i-sec03").textContent = d.sec03;
+      document.getElementById("i-five-classes").textContent = d.fiveClasses;
+      document.getElementById("i-tax1").textContent = d.tax1;
+      document.getElementById("i-tax2").textContent = d.tax2;
+      document.getElementById("i-tax3").textContent = d.tax3;
+      document.getElementById("i-tax4").textContent = d.tax4;
+      document.getElementById("i-tax5").textContent = d.tax5;
+      document.getElementById("i-rule1").textContent = d.rule1;
+      document.getElementById("i-rule2").textContent = d.rule2;
+      document.getElementById("i-rule3").textContent = d.rule3;
+      document.getElementById("i-rule4").textContent = d.rule4;
+      document.getElementById("i-rule5").textContent = d.rule5;
+      document.getElementById("i-footer-r").textContent = d.footerR;
+      themeLabel.textContent = html.getAttribute("data-theme") === "dark" ? d.lightBtn : d.darkBtn;
+      renderScenario(activeScn);
+      renderLedger();
+      try { localStorage.setItem("lfi-lang", lang); } catch {}
+    }
+
+    langBtn.addEventListener("click", () => {
+      applyLang(activeLang === "en" ? "es" : "en");
+    });
+
+    document.querySelectorAll(".scn-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".scn-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderScenario(btn.dataset.scn);
+      });
+    });
+
+    applyTheme(savedTheme);
+    applyLang(activeLang);
+  </script>
+</body>
+</html>

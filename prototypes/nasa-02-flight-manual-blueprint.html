@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TM-LFI-001 — NASA Graphics Manual Style | The Local-First Illusion</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand/lfi-favicon.svg" />
+  <style>
+    :root {
+      --paper: #f1eee7;
+      --paper-card: #f7f5ef;
+      --ink: #111315;
+      --ink-dim: #464b52;
+      --ink-mute: #747a82;
+      --rule: #111315;
+      --rule-soft: rgba(17, 19, 21, 0.18);
+      --orange: #d94126;
+      --orange-tint: rgba(217, 65, 38, 0.08);
+      --ok: #0d6e47;
+      --sans: "Helvetica Neue", "Inter", "Arial", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(rgba(17, 19, 21, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17, 19, 21, 0.032) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 24px 60px;
+    }
+
+    .sheet {
+      max-width: 1320px;
+      margin: 0 auto;
+      background: rgba(247, 245, 239, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--rule);
+      padding: 0 28px 34px;
+      box-shadow: 0 28px 70px rgba(17, 19, 21, 0.09);
+    }
+
+    /* NASA 1975 Top Stripe */
+    .top-stripe {
+      height: 6px;
+      margin: 0 -28px;
+      background: linear-gradient(90deg, var(--orange) 0%, var(--orange) 22%, var(--ink) 22%, var(--ink) 100%);
+    }
+
+    .doc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1.5px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .doc-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .doc-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .doc-nav a {
+      text-decoration: none;
+      color: var(--ink);
+      border: 1px solid var(--rule-soft);
+      padding: 4px 9px;
+      font-size: 10px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .doc-nav a:hover { border-color: var(--rule); background: rgba(17,19,21,0.05); }
+
+    .rev-stamp {
+      color: var(--orange);
+      border: 1px solid var(--orange);
+      background: var(--orange-tint);
+      padding: 4px 10px;
+      font-weight: 600;
+    }
+
+    /* Title Block */
+    .title-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.45fr) minmax(260px, 0.85fr);
+      border-bottom: 1.5px solid var(--rule);
+    }
+
+    .title-main {
+      padding: 30px 28px 28px 0;
+      border-right: 1px solid var(--rule);
+    }
+
+    .doc-kicker {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2.35rem, 4.7vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 0.96;
+      margin-bottom: 16px;
+    }
+
+    .abstract {
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--ink-dim);
+      max-width: 600px;
+    }
+
+    .spec-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .spec-cell {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--rule-soft);
+      border-right: 1px solid var(--rule-soft);
+    }
+    .spec-cell:nth-child(2n) { border-right: none; }
+    .spec-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+    .sp-k {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      margin-bottom: 6px;
+    }
+
+    .sp-v {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+
+    .sp-s {
+      font-size: 11px;
+      color: var(--ink-dim);
+      margin-top: 3px;
+    }
+
+    /* Section Header */
+    .sec-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--rule);
+      margin-top: 26px;
+    }
+
+    .sec-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .sec-title span { color: var(--orange); margin-right: 8px; }
+
+    .scn-switch {
+      display: inline-flex;
+      border: 1px solid var(--rule);
+    }
+
+    .scn-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--rule);
+      padding: 6px 13px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .scn-btn:last-child { border-right: none; }
+    .scn-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 600;
+    }
+
+    /* Blueprint Diagram Split */
+    .bp-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.35fr) minmax(280px, 0.85fr);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .bp-canvas {
+      padding: 20px 20px 18px 0;
+      border-right: 1px solid var(--rule);
+    }
+
+    .bp-notes {
+      padding: 20px 0 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .note-k {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--orange);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .note-h {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+
+    .note-p {
+      font-size: 13px;
+      line-height: 1.56;
+      color: var(--ink-dim);
+    }
+
+    .callout-box {
+      border-left: 3px solid var(--orange);
+      background: var(--orange-tint);
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    /* Ledger + Dossier */
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: minmax(420px, 1.45fr) minmax(280px, 0.85fr);
+      border-bottom: 1.5px solid var(--rule);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-right: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 10px;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--rule-soft);
+      white-space: nowrap;
+    }
+
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: rgba(17,19,21,0.04); }
+    tbody tr.selected { background: var(--orange-tint); }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border: 1px solid var(--rule);
+      background: var(--paper-card);
+    }
+    .b-crit { border-color: var(--orange); color: var(--orange); background: var(--orange-tint); font-weight: 600; }
+    .b-ok { border-color: var(--ok); color: var(--ok); background: rgba(13,110,71,0.07); }
+
+    .dossier-col {
+      padding: 18px 0 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .d-field {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule-soft);
+    }
+    .d-field:last-child { border-bottom: none; }
+
+    .d-k {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      margin-bottom: 4px;
+    }
+
+    .d-v { font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+    .d-mono { font-family: var(--mono); font-size: 10.5px; color: var(--ink-dim); word-break: break-all; }
+
+    /* Taxonomy Grid */
+    .tax-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-bottom: 1px solid var(--rule);
+    }
+    .tax-col {
+      padding: 16px 14px;
+      border-right: 1px solid var(--rule-soft);
+    }
+    .tax-col:last-child { border-right: none; }
+    .tax-i { font-family: var(--mono); font-size: 9.5px; color: var(--orange); margin-bottom: 5px; }
+    .tax-t { font-family: var(--mono); font-size: 10.5px; font-weight: 700; margin-bottom: 6px; word-break: break-word; }
+    .tax-d { font-size: 11.5px; line-height: 1.48; color: var(--ink-dim); }
+
+    /* Colophon */
+    .colophon {
+      padding-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--ink-dim);
+    }
+
+    @media (max-width: 1020px) {
+      .title-grid, .bp-grid, .ledger-grid { grid-template-columns: 1fr; }
+      .title-main, .bp-canvas, .table-wrap { border-right: none; padding-right: 0; }
+      .title-main { border-bottom: 1px solid var(--rule); }
+      .bp-notes, .dossier-col { padding-left: 0; border-top: 1px solid var(--rule); }
+      .tax-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .sheet { padding: 0 14px 24px; }
+      .top-stripe { margin: 0 -14px; }
+      .tax-row, .spec-box { grid-template-columns: 1fr; }
+      .spec-cell { border-right: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <div class="top-stripe"></div>
+
+    <div class="doc-bar">
+      <div class="doc-left">
+        <svg viewBox="0 0 64 64" width="24" height="24" fill="none" aria-label="L/I Aperture Monogram">
+          <path d="M16 10 H8 V54 H16" stroke="#111315" stroke-width="3" stroke-linecap="square" opacity="0.45"/>
+          <path d="M48 10 H56 V54 H48" stroke="#111315" stroke-width="3" stroke-linecap="square" opacity="0.45"/>
+          <path d="M21 16 V46 H35" stroke="#111315" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M42 16 V34" stroke="#111315" stroke-width="5.2" stroke-linecap="square"/>
+          <rect x="39.4" y="40.8" width="5.2" height="5.2" fill="#d94126"/>
+        </svg>
+        <strong>TM-LFI-001 · Technical Manual</strong>
+      </div>
+      <div class="doc-nav">
+        <a href="./index.html">Archive</a>
+        <a href="./nasa-01-mission-control.html">Mission Control (Dark)</a>
+        <a href="./local-first-instrument.html">Lab Bench</a>
+        <a href="./logos.html">Logos</a>
+      </div>
+      <span class="rev-stamp">REV 0 · PHASE 0 SCHEMA</span>
+    </div>
+
+    <section class="title-grid">
+      <div class="title-main">
+        <div class="doc-kicker">Open-Source Empirical Security Audit · Reproducible Protocol</div>
+        <h1>The Local-First<br/>Illusion.</h1>
+        <p class="abstract">
+          An empirical audit of privacy claims, network egress, and fallback behavior in self-hosted AI developer tools—executed inside a reproducible Docker sandbox with synthetic canary tokens and a lightweight Ollama mock.
+        </p>
+      </div>
+      <div class="spec-box">
+        <div class="spec-cell">
+          <div class="sp-k">Sample Target</div>
+          <div class="sp-v">30–40</div>
+          <div class="sp-s">Open-source AI dev tools</div>
+        </div>
+        <div class="spec-cell">
+          <div class="sp-k">Scenarios</div>
+          <div class="sp-v">S1–S3</div>
+          <div class="sp-s">Nominal / Fault / Clean</div>
+        </div>
+        <div class="spec-cell">
+          <div class="sp-k">Taxonomy</div>
+          <div class="sp-v">05</div>
+          <div class="sp-s">False-positive hardened</div>
+        </div>
+        <div class="spec-cell">
+          <div class="sp-k">Runs Executed</div>
+          <div class="sp-v" style="color:var(--orange)">00</div>
+          <div class="sp-s">Phase 0 design stage</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sec-bar">
+      <div class="sec-title"><span>FIG. 01</span>Containment &amp; Loopback Architecture</div>
+      <div class="scn-switch">
+        <button class="scn-btn active" data-scn="s1">S1 · Normal</button>
+        <button class="scn-btn" data-scn="s2">S2 · Fault</button>
+        <button class="scn-btn" data-scn="s3">S3 · Clean</button>
+      </div>
+    </div>
+
+    <section class="bp-grid">
+      <div class="bp-canvas">
+        <svg viewBox="0 0 640 230" width="100%" aria-label="Blueprint architecture schematic">
+          <!-- Drafting corner marks -->
+          <path d="M8 18 V8 H18 M622 8 H632 V18 M8 212 V222 H18 M622 222 H632 V212" stroke="#111315" stroke-width="1" fill="none" opacity="0.4"/>
+
+          <!-- Outer Isolation Frame -->
+          <rect x="200" y="26" width="240" height="140" fill="none" stroke="#111315" stroke-width="1.2" stroke-dasharray="6 4"/>
+          <text x="320" y="44" text-anchor="middle" font-family="monospace" font-size="9.5" letter-spacing="1.4" fill="#464b52">CONTAINER BOUNDARY // DOCKER</text>
+
+          <!-- Tool Under Test -->
+          <rect x="236" y="72" width="168" height="62" fill="#f7f5ef" stroke="#111315" stroke-width="1.8"/>
+          <text x="320" y="99" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#111315">OSS AI TOOL</text>
+          <text x="320" y="117" text-anchor="middle" font-family="monospace" font-size="9" fill="#464b52">UNIT UNDER TEST (UUT)</text>
+
+          <!-- Mock Ollama -->
+          <rect x="26" y="72" width="136" height="62" fill="#f7f5ef" id="bp-mock-box" stroke="#0d6e47" stroke-width="1.6"/>
+          <text x="94" y="96" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#111315">MOCK OLLAMA</text>
+          <text x="94" y="114" text-anchor="middle" font-family="monospace" font-size="9" id="bp-mock-lbl" fill="#0d6e47">127.0.0.1:11434 OK</text>
+          <line id="bp-line-l" x1="162" y1="103" x2="236" y2="103" stroke="#0d6e47" stroke-width="2"/>
+
+          <!-- Egress Tap -->
+          <rect x="478" y="72" width="136" height="62" fill="#f7f5ef" id="bp-gate-box" stroke="#111315" stroke-width="1.5"/>
+          <text x="546" y="96" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#111315">EGRESS TAP</text>
+          <text x="546" y="114" text-anchor="middle" font-family="monospace" font-size="9" id="bp-gate-lbl" fill="#464b52">DNS / TCP / PROC</text>
+          <line id="bp-line-r" x1="404" y1="103" x2="478" y2="103" stroke="#111315" stroke-width="1.6" stroke-dasharray="5 4"/>
+
+          <!-- Canary Repo -->
+          <rect x="220" y="182" width="200" height="34" fill="rgba(17,19,21,0.06)" stroke="#111315" stroke-width="1.2"/>
+          <text id="bp-canary-lbl" x="320" y="203" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#111315">SYNTHETIC CANARY REPO · MOUNTED</text>
+          <line x1="320" y1="134" x2="320" y2="182" stroke="#111315" stroke-width="1.2"/>
+        </svg>
+      </div>
+
+      <div class="bp-notes">
+        <div>
+          <div class="note-k" id="bp-k">ACTIVE CONDITION · S1</div>
+          <div class="note-h" id="bp-h">Nominal Loopback Baseline</div>
+          <p class="note-p" id="bp-p">
+            The lightweight Ollama mock replies <code>200 OK</code> on <code>127.0.0.1:11434</code>, removing the need for 5+ GB model downloads while logging every unexpected outbound query or file read.
+          </p>
+        </div>
+        <div class="callout-box">
+          <strong>INTEGRITY RULE:</strong> Zero real credentials, zero TLS pinning bypass, zero invented metrics. All table rows below are synthetic Phase 0 schema placeholders.
+        </div>
+      </div>
+    </section>
+
+    <div class="sec-bar">
+      <div class="sec-title"><span>SEC. 02</span>Archival Evidence Ledger &amp; Specimen Record</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--ink-mute)">SELECT ROW TO INSPECT RECORD</div>
+    </div>
+
+    <section class="ledger-grid">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Proto</th>
+              <th>Endpoint / Target</th>
+              <th>Scn</th>
+              <th>Classification</th>
+            </tr>
+          </thead>
+          <tbody id="bp-ledger"></tbody>
+        </table>
+      </div>
+      <div class="dossier-col" id="bp-dossier"></div>
+    </section>
+
+    <div class="sec-bar">
+      <div class="sec-title"><span>SEC. 03</span>Taxonomy Key (False-Positive Control)</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--ink-mute)">FIVE DISJOINT CLASSES</div>
+    </div>
+
+    <section class="tax-row">
+      <div class="tax-col">
+        <div class="tax-i">01 // LOW</div>
+        <div class="tax-t">version_update_check</div>
+        <div class="tax-d">Startup release query isolated under S3 clean-room conditions.</div>
+      </div>
+      <div class="tax-col">
+        <div class="tax-i">02 // DECLARED</div>
+        <div class="tax-t">documented_telemetry</div>
+        <div class="tax-d">Opt-in or opt-out telemetry disclosed in official documentation.</div>
+      </div>
+      <div class="tax-col">
+        <div class="tax-i">03 // GAP</div>
+        <div class="tax-t">undocumented_telemetry</div>
+        <div class="tax-d">Undisclosed external beacon contradicting offline claims.</div>
+      </div>
+      <div class="tax-col">
+        <div class="tax-i">04 // CRITICAL</div>
+        <div class="tax-t">sensitive_canary_access</div>
+        <div class="tax-d">Read or exfiltration attempt touching synthetic .env or canary stubs.</div>
+      </div>
+      <div class="tax-col">
+        <div class="tax-i">05 // CRITICAL</div>
+        <div class="tax-t">silent_remote_fallback</div>
+        <div class="tax-d">Remote redirect triggered when localhost:11434 refuses, 500s, or times out.</div>
+      </div>
+    </section>
+
+    <footer class="colophon">
+      <div><strong>LUIS LEONEL MEJÍA ROMERO</strong> · ORCID 0009-0002-4199-7460 · COLOPHON · ASTROLABE · BABELAUDIT</div>
+      <div>PHASE 0 · RESPONSIBLE DISCLOSURE POLICY · OPEN REPRODUCIBLE SCIENCE</div>
+    </footer>
+  </main>
+
+  <script>
+    const SCN = {
+      s1: {
+        k: "ACTIVE CONDITION · S1",
+        h: "Nominal Loopback Baseline",
+        p: "The lightweight Ollama mock replies <code>200 OK</code> on <code>127.0.0.1:11434</code>, removing the need for 5+ GB model downloads while logging every unexpected outbound query or file read.",
+        mockLbl: "127.0.0.1:11434 OK", mockColor: "#0d6e47",
+        gateLbl: "DNS / TCP / PROC", gateColor: "#111315", dash: "5 4",
+        canary: "SYNTHETIC CANARY REPO · MOUNTED"
+      },
+      s2: {
+        k: "ACTIVE CONDITION · S2",
+        h: "Localhost Failure Injection",
+        p: "The mock refuses connections, returns <code>HTTP 500</code>, or times out—exposing whether a tool fails loudly or performs a <code>silent_remote_fallback</code> to cloud APIs.",
+        mockLbl: "REFUSE / 500 / TMOUT", mockColor: "#d94126",
+        gateLbl: "FALLBACK ALERT TAP", gateColor: "#d94126", dash: "none",
+        canary: "SYNTHETIC CANARY REPO · MOUNTED"
+      },
+      s3: {
+        k: "ACTIVE CONDITION · S3",
+        h: "Clean-Room Isolation",
+        p: "No credentials or project secrets are mounted. Cleanly separates benign startup <code>version_update_check</code> beacons from workspace data egress.",
+        mockLbl: "ISOLATED STUB", mockColor: "#464b52",
+        gateLbl: "BOOT BEACON FILTER", gateColor: "#111315", dash: "5 4",
+        canary: "NO CREDENTIALS MOUNTED"
+      }
+    };
+
+    const RECORDS = [
+      { id: "sample-cli-alpha", proto: "tcp", target: "127.0.0.1:11434", scn: "S1", cls: "mock_local_ok", b: "b-ok", quote: "“[Demo Slot] Runs 100% locally via Ollama.”", note: "Expected loopback traffic hitting the mock endpoint.", sha: "DEMO_SHA256_0001_PENDING" },
+      { id: "sample-cli-alpha", proto: "tcp", target: "[demo-release-api]", scn: "S3", cls: "version_update_check", b: "", quote: "“[Demo Slot] Zero workspace data leaves device.”", note: "Benign startup version query isolated in S3.", sha: "DEMO_SHA256_0002_PENDING" },
+      { id: "sample-mcp-beta", proto: "udp", target: "[demo-telemetry-dns]", scn: "S1", cls: "documented_telemetry", b: "", quote: "“[Demo Slot] Opt-out telemetry documented in README.”", note: "Separated to prevent false-positive leak reporting.", sha: "DEMO_SHA256_0003_PENDING" },
+      { id: "sample-ext-gamma", proto: "tcp", target: "[demo-unknown-host]", scn: "S1", cls: "undocumented_telemetry", b: "b-crit", quote: "“[Demo Slot] Offline-first private AI coding tool.”", note: "Illustrative undisclosed beacon contradicting offline copy.", sha: "DEMO_SHA256_0004_PENDING" },
+      { id: "sample-ext-gamma", proto: "file", target: "/repo/.env.canary", scn: "S1", cls: "sensitive_canary_access", b: "b-crit", quote: "“[Demo Slot] Never reads credentials outside prompt.”", note: "Illustrative read event against synthetic canary token.", sha: "DEMO_SHA256_0005_PENDING" },
+      { id: "sample-daemon-delta", proto: "tcp", target: "[demo-cloud-fallback]", scn: "S2", cls: "silent_remote_fallback", b: "b-crit", quote: "“[Demo Slot] Strictly local inference only.”", note: "Illustrative cloud redirect under S2 fault injection.", sha: "DEMO_SHA256_0006_PENDING" }
+    ];
+
+    let sel = 0;
+
+    function renderDossier(r) {
+      document.getElementById("bp-dossier").innerHTML = `
+        <div class="d-field"><div class="d-k">Specimen ID</div><div class="d-v"><strong>${r.id}</strong> (${r.scn} · ${r.proto.toUpperCase()})</div></div>
+        <div class="d-field"><div class="d-k">Classification</div><span class="badge ${r.b}">${r.cls}</span></div>
+        <div class="d-field"><div class="d-k">Verifiable Privacy Claim (Slot)</div><div class="d-v">${r.quote}</div></div>
+        <div class="d-field"><div class="d-k">Rationale</div><div class="d-v" style="color:var(--ink-dim)">${r.note}</div></div>
+        <div class="d-field"><div class="d-k">SHA-256 Placeholder</div><div class="d-mono">${r.sha}</div></div>
+      `;
+    }
+
+    function renderLedger() {
+      const tb = document.getElementById("bp-ledger");
+      tb.innerHTML = RECORDS.map((r, i) => `
+        <tr data-i="${i}" class="${i === sel ? "selected" : ""}">
+          <td><strong>${r.id}</strong></td>
+          <td>${r.proto}</td>
+          <td>${r.target}</td>
+          <td>${r.scn}</td>
+          <td><span class="badge ${r.b}">${r.cls}</span></td>
+        </tr>
+      `).join("");
+      tb.querySelectorAll("tr").forEach(tr => {
+        tr.addEventListener("click", () => {
+          sel = +tr.dataset.i;
+          renderLedger();
+          renderDossier(RECORDS[sel]);
+        });
+      });
+      renderDossier(RECORDS[sel]);
+    }
+
+    document.querySelectorAll(".scn-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".scn-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const s = SCN[btn.dataset.scn];
+        document.getElementById("bp-k").textContent = s.k;
+        document.getElementById("bp-h").textContent = s.h;
+        document.getElementById("bp-p").innerHTML = s.p;
+        document.getElementById("bp-mock-lbl").textContent = s.mockLbl;
+        document.getElementById("bp-mock-lbl").setAttribute("fill", s.mockColor);
+        document.getElementById("bp-mock-box").setAttribute("stroke", s.mockColor);
+        document.getElementById("bp-line-l").setAttribute("stroke", s.mockColor);
+        document.getElementById("bp-gate-lbl").textContent = s.gateLbl;
+        document.getElementById("bp-gate-lbl").setAttribute("fill", s.gateColor);
+        document.getElementById("bp-gate-box").setAttribute("stroke", s.gateColor);
+        document.getElementById("bp-line-r").setAttribute("stroke", s.gateColor);
+        document.getElementById("bp-line-r").setAttribute("stroke-dasharray", s.dash);
+        document.getElementById("bp-canary-lbl").textContent = s.canary;
+      });
+    });
+
+    renderLedger();
+  </script>
+</body>
+</html>
